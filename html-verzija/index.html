@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FizikaLab — Obrada laboratorijskih merenja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@600;700&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#004352;--on-primary:#fff;--primary-container:#0F5C6E;--on-primary-container:#DBF5FF;
+  --secondary:#855300;--secondary-container:#FFDDB8;--on-secondary-container:#472A00;
+  --error:#BA1A1A;--error-container:#FFDAD5;--on-error-container:#930009;
+  --success:#006D30;--success-container:#C5FFCA;--on-success-container:#00210A;
+  --warning:#904D00;--warning-container:#FFDCC3;--on-warning-container:#2F1500;
+  --surface:#F4F6F8;--lowest:#FFFFFF;--low:#EDF1F6;--container:#E3E9F0;--high:#D8E1EC;--highest:#CBD6E4;
+  --on-surface:#0B1C30;--surface-variant:#DBE4E8;--on-variant:#40484B;--outline:#70787C;--outline-variant:#BFC8CC;
+  --inverse:#213145;--inverse-on:#EAF1FF;
+  --f-head:"Titillium Web",system-ui,sans-serif;--f-body:"PT Sans",system-ui,sans-serif;--f-mono:"Source Code Pro",ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(0.2,0,0,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--surface);color:var(--on-surface);font:400 14px/20px var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{margin:0}
+.display{font:700 36px/44px var(--f-head);letter-spacing:-.5px}
+.h-lg{font:600 24px/32px var(--f-head);letter-spacing:-.25px}
+.h-md{font:600 20px/28px var(--f-head)}
+.t-md{font:700 16px/24px var(--f-body)}
+.t-sm{font:700 14px/20px var(--f-body)}
+.b-md{font:400 14px/20px var(--f-body)}
+.b-sm{font:400 12px/16px var(--f-body);letter-spacing:.1px}
+.l-lg{font:700 14px/20px var(--f-body);letter-spacing:.1px}
+.l-sm{font:700 12px/16px var(--f-body);letter-spacing:.2px}
+.m-md{font:500 14px/20px var(--f-mono);font-variant-numeric:tabular-nums}
+.m-sm{font:500 12px/16px var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--on-variant)}
+.c-primary{color:var(--primary)}.c-secondary{color:var(--secondary)}
+.c-success{color:var(--success)}.c-warning{color:var(--warning)}.c-error{color:var(--error)}
+.ico{width:18px;height:18px;flex:none;display:inline-block;vertical-align:middle}
+.ico.s16{width:16px;height:16px}.ico.s14{width:14px;height:14px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--outline-variant);background:var(--lowest);color:var(--on-surface);font:700 12px/16px var(--f-body);letter-spacing:.2px;transition:background-color 100ms ease-out,border-color 100ms ease-out,color 100ms ease-out;white-space:nowrap}
+.btn:hover{background:var(--low)}
+.btn.sec{color:var(--primary)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.pri:hover{background:var(--primary-container)}
+.btn.lg{height:40px;padding:0 16px;font:700 14px/20px var(--f-body)}
+.btn.icon{width:32px;padding:0}
+.btn.danger{color:var(--error)}.btn.danger:hover{background:var(--error-container)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--primary);font:700 12px/16px var(--f-body);display:inline-flex;align-items:center;gap:4px}
+.link:hover{text-decoration:underline}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;border:1px solid var(--outline-variant);background:var(--lowest);font:500 12px/16px var(--f-mono);font-variant-numeric:tabular-nums;transition:border-color 100ms ease-out,background-color 100ms ease-out}
+.chip:hover{border-color:var(--primary)}
+.chip.col{color:var(--primary)}
+.chip.const{background:var(--secondary-container);color:var(--on-secondary-container)}
+.chip.fn:hover{background:var(--container);border-color:var(--outline-variant)}
+input.field,select.field,textarea.field{border:1px solid var(--outline-variant);border-radius:4px;background:var(--lowest);padding:6px 10px;outline:none;transition:border-color 100ms ease-out,box-shadow 100ms ease-out;width:100%}
+input.field:focus,select.field:focus,textarea.field:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+input.field.mono{font:500 14px/20px var(--f-mono)}
+textarea.field{resize:vertical;min-height:64px}
+label.lab{display:block;font:700 12px/16px var(--f-body);letter-spacing:.2px;color:var(--on-variant);margin-bottom:4px}
+input[type=checkbox],input[type=radio]{accent-color:var(--primary);width:16px;height:16px;margin:0;vertical-align:middle}
+.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+
+/* Shell */
+.topbar{background:var(--lowest);border-bottom:1px solid var(--outline-variant);position:sticky;top:0;z-index:20}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:32px;height:32px;border-radius:4px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex;align-self:stretch;gap:4px}
+.tab{display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--on-variant);font:700 12px/16px var(--f-body);letter-spacing:.2px;transition:color 100ms ease-out,border-color 100ms ease-out}
+.tab:hover{color:var(--on-surface)}
+.tab.on{color:var(--primary);border-bottom-color:var(--primary)}
+.tab .step{font:500 11px/1 var(--f-mono);opacity:.7}
+.saved{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block}
+main.page{max-width:1280px;margin:0 auto}
+.panel{background:var(--lowest);border:1px solid var(--outline-variant);border-radius:6px}
+.split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-left:1px solid var(--outline-variant);border-right:1px solid var(--outline-variant);min-height:calc(100vh - 61px)}
+.divy>*+*{border-top:1px solid var(--outline-variant)}
+.pad{padding:24px}.pad16{padding:16px}
+.stack{display:flex;flex-direction:column}
+.row{display:flex;align-items:center}
+.wrapx{flex-wrap:wrap}
+.between{justify-content:space-between}
+.g4{gap:4px}.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g24{gap:24px}
+.grow{flex:1;min-width:0}
+.note{background:var(--low);border:1px solid var(--outline-variant);border-radius:4px;padding:8px 12px}
+.alert{padding:16px;display:flex;flex-direction:column;gap:4px}
+.alert.err{background:var(--error-container);color:var(--on-error-container)}
+.alert.warn{background:var(--warning-container);color:var(--on-warning-container)}
+.alert.ok{background:var(--success-container);color:var(--on-success-container)}
+.seg{display:grid;border:1px solid var(--outline-variant);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-left:1px solid var(--outline-variant);background:var(--low);color:var(--on-variant);padding:6px 8px;font:700 12px/16px var(--f-body);transition:background-color 100ms ease-out,color 100ms ease-out}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--primary);color:#fff}
+.empty{padding:48px 24px;text-align:center;color:var(--on-variant)}
+
+/* Home table */
+table{border-collapse:collapse}
+.list{width:100%;text-align:left}
+.list th{background:var(--low);border-bottom:1px solid var(--outline-variant);padding:8px 12px;font:700 12px/16px var(--f-body);color:var(--on-variant)}
+.list td{padding:12px;border-top:1px solid var(--outline-variant);vertical-align:middle}
+.list tr:hover td{background:var(--low)}
+.list th:first-child,.list td:first-child{padding-left:16px}
+.list th:last-child,.list td:last-child{padding-right:16px;text-align:right}
+
+/* Sheet (spreadsheet) */
+.fbar{background:var(--low);border-bottom:1px solid var(--outline-variant)}
+.fbar .wrap{padding-top:8px;padding-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.fbar .r1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--outline-variant)}
+.fx{font:700 14px/20px var(--f-mono);color:var(--primary);padding:0 4px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;vertical-align:middle}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 2px}
+.frac>span:last-child{padding:2px 3px 0}
+.preview{padding:4px 12px;border-radius:4px;background:var(--lowest);border:1px solid var(--outline-variant);min-height:32px;display:flex;align-items:center;gap:4px}
+.sheet{width:100%;text-align:left}
+.sheet th{background:var(--low);border-bottom:1px solid var(--outline-variant);border-right:1px solid var(--outline-variant);padding:8px 12px;cursor:pointer;vertical-align:bottom}
+.sheet th.calc{background:var(--container)}
+.sheet th.sel{box-shadow:inset 0 -3px 0 var(--primary)}
+.sheet th .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+.sheet td{border-right:1px solid var(--outline-variant);border-top:1px solid var(--outline-variant);padding:0;height:38px}
+.sheet td:last-child,.sheet th:last-child{border-right:0}
+.sheet td.idx{text-align:center;width:44px;color:var(--on-variant);font:500 12px/16px var(--f-mono)}
+.sheet td.inp{background:var(--lowest)}
+.sheet td.inp input{width:100%;height:38px;border:0;background:transparent;padding:0 12px;font:500 14px/20px var(--f-mono);font-variant-numeric:tabular-nums;outline:none}
+.sheet td.inp input:focus{box-shadow:inset 0 0 0 2px var(--primary)}
+.sheet td.inp input::placeholder{color:var(--outline)}
+.sheet td.inp.e input{color:var(--on-variant)}
+.sheet td.calc{background:var(--low);padding:0 12px;font:500 14px/20px var(--f-mono);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+.sheet td.calc.sel{box-shadow:inset 0 0 0 2px var(--primary)}
+.sheet td.bad{background:var(--error-container)!important;color:var(--on-error-container)}
+.sheet td.bad input{color:var(--on-error-container)}
+.sheet td.msg{font:700 12px/16px var(--f-body);white-space:normal}
+.sheet tr.off td:not(.ctl){color:var(--on-variant);text-decoration:line-through}
+.sheet tr.off td.inp input{text-decoration:line-through;color:var(--on-variant)}
+.sheet td.ctl{background:var(--low);text-align:center;width:72px}
+.sheet td.del{width:40px;text-align:center;background:var(--low)}
+.xbtn{border:0;background:none;color:var(--outline);padding:4px;border-radius:4px;display:inline-flex}
+.xbtn:hover{color:var(--error);background:var(--error-container)}
+.legend{display:flex;gap:16px;align-items:center}
+.sw{width:12px;height:12px;border-radius:2px;border:1px solid var(--outline-variant);display:inline-block;vertical-align:middle;margin-right:4px}
+
+/* Graph */
+.graphbox{border:1px solid var(--outline-variant);background:#fff;overflow:hidden}
+.graphbox svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.handle{cursor:grab}
+.handle:active{cursor:grabbing}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+
+/* Result */
+.bigres{font:700 20px/28px var(--f-mono);color:var(--primary);font-variant-numeric:tabular-nums}
+.budget{display:flex;height:10px;border-radius:2px;overflow:hidden;background:var(--container)}
+.budget span{display:block;height:100%}
+.calcbox{background:var(--low);border-radius:4px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font:500 12px/18px var(--f-mono);font-variant-numeric:tabular-nums;overflow-x:auto}
+
+/* PDF desk & document */
+.desk{background:var(--container);padding:24px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.sheetwrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.a4{width:794px;min-height:1123px;background:#fff;border:1px solid var(--outline-variant);box-shadow:0 2px 6px rgba(11,28,48,.12),0 8px 24px rgba(11,28,48,.08);padding:53px 57px;color:var(--on-surface);position:relative}
+.doc{font:400 12.5px/1.45 var(--f-body);color:#0B1C30}
+.doc h3{font:600 19px/1.3 var(--f-head)}
+.doc h4{font:700 13.5px/1.4 var(--f-body);margin:0 0 6px}
+.doc .dsec{margin-top:18px;break-inside:avoid}
+.doc .dhead{border-bottom:1.5px solid #0B1C30;padding-bottom:10px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.doc table.dt{width:100%;border-collapse:collapse;font:500 11.5px/1.35 var(--f-mono);font-variant-numeric:tabular-nums}
+.doc table.dt th{font:700 11.5px/1.35 var(--f-body);background:#EDF1F6;text-align:left}
+.doc table.dt th,.doc table.dt td{border:1px solid #BFC8CC;padding:4px 7px}
+.doc .dcalc{background:#EDF1F6;border-radius:3px;padding:8px 10px;font:500 11.5px/1.6 var(--f-mono);font-variant-numeric:tabular-nums}
+.doc .dcalc .cap{font:700 11.5px/1.6 var(--f-body);color:#40484B;margin-top:4px}
+.doc .dcalc .cap:first-child{margin-top:0}
+.doc .dres{border:1.5px solid #004352;border-radius:4px;padding:10px 12px;background:#EDF1F6;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.doc .lines div{border-bottom:1px solid #BFC8CC;height:26px}
+.doc .hand{font:400 13px/26px var(--f-body);white-space:pre-wrap}
+.pagelabel{font:700 12px/16px var(--f-body);color:var(--on-variant);align-self:flex-start}
+
+/* Modal */
+.scrim{position:fixed;inset:0;background:rgba(11,28,48,.35);display:flex;align-items:center;justify-content:center;z-index:50;animation:fade 200ms var(--ease)}
+.modal{background:var(--lowest);border:1px solid var(--outline-variant);border-radius:6px;width:min(520px,92vw);max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(11,28,48,.25);animation:rise 200ms var(--ease)}
+.modal header{padding:16px 24px;border-bottom:1px solid var(--outline-variant)}
+.modal .body{padding:16px 24px;display:flex;flex-direction:column;gap:12px}
+.modal footer{padding:12px 24px;border-top:1px solid var(--outline-variant);display:flex;justify-content:flex-end;gap:8px;background:var(--low)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--inverse);color:var(--inverse-on);padding:10px 16px;border-radius:4px;font:700 13px/18px var(--f-body);z-index:60;animation:rise 200ms var(--ease)}
+
+#print-root{display:none}
+@media (max-width:1100px){.tabs .tl{display:none}}
+@media (max-width:900px){.split{grid-template-columns:1fr}.split>*{grid-column:1/-1!important}}
+
+@page{size:A4;margin:14mm}
+@media print{
+  body{background:#fff}
+  #app,.scrim,.toast{display:none!important}
+  #print-root{display:block}
+  #print-root .a4{width:auto;min-height:0;border:0;box-shadow:none;padding:0}
+  #print-root .a4+.a4{break-before:page}
+  .doc .dsec{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-root"></div>
+<input type="file" id="file-in" accept=".json,.fizlab,application/json" hidden>
+
+<script>
+"use strict";
+/* =====================================================================
+   FizikaLab — obrada laboratorijskih merenja iz fizike
+   Jedan fajl, radi bez interneta (fontovi imaju rezervu).
+   ===================================================================== */
+
+// ---------- Ikonice (inline SVG, bez spoljnih zavisnosti) ----------
+const IC = {
+  back:'<path d="M20 12H5M11 5l-7 7 7 7"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>',
+  chart:'<path d="M4 4v16h16"/><path d="m7 15 4-5 3 3 5-6"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
+  pdf:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M8.5 16v-4h1.3a1.2 1.2 0 0 1 0 2.4H8.5M12.5 12v4h.8a1.6 1.6 0 0 0 1.6-1.6v-.8a1.6 1.6 0 0 0-1.6-1.6zM16.2 16v-4h1.6M16.2 14h1.3"/>',
+  add:'<path d="M12 5v14M5 12h14"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  del:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5"/>',
+  folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
+  science:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+  warn:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.3h.01"/>',
+  err:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3h.01"/>',
+  ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5L20 18"/>',
+  paste:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V3h6v1M9 4h6v2.5H9z"/>',
+  column:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16M15 4v16"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  wand:'<path d="m4 20 11-11M14 4v3M18.5 5.5l-2 2M20 10h-3M12.5 5.5l1.5 1.5"/>',
+  print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.7h.01"/>',
+};
+const ic = (n, cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+// ---------- Pomoćne ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const clone = o => JSON.parse(JSON.stringify(o));
+const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','.':'·'};
+const SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const sup = n => String(n).split('').map(c => SUP[c] ?? c).join('');
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const fmtDate = iso => { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}.${m}.${y}.`; };
+
+const GREEK = {alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',chi:'χ',psi:'ψ',omega:'ω',Omega:'Ω',Phi:'Φ'};
+function prettySym(s) {
+  if (!s) return '';
+  let [base, ...rest] = s.split('_');
+  base = GREEK[base] ?? base;
+  const sub = rest.join('');
+  return base + (sub ? sub.split('').map(c => SUB[c] ?? c).join('') : '');
+}
+
+// Latinica → ćirilica (srpski, sa digrafima)
+function lat2cyr(s) {
+  const di = {'Lj':'Љ','LJ':'Љ','lj':'љ','Nj':'Њ','NJ':'Њ','nj':'њ','Dž':'Џ','DŽ':'Џ','dž':'џ'};
+  const m = {A:'А',B:'Б',V:'В',G:'Г',D:'Д',Đ:'Ђ',E:'Е',Ž:'Ж',Z:'З',I:'И',J:'Ј',K:'К',L:'Л',M:'М',N:'Н',O:'О',P:'П',R:'Р',S:'С',T:'Т',Ć:'Ћ',U:'У',F:'Ф',H:'Х',C:'Ц',Č:'Ч',Š:'Ш',
+    a:'а',b:'б',v:'в',g:'г',d:'д',đ:'ђ',e:'е',ž:'ж',z:'з',i:'и',j:'ј',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с',t:'т',ć:'ћ',u:'у',f:'ф',h:'х',c:'ц',č:'ч',š:'ш'};
+  return String(s).split(/(\b[IVXLCDM]{2,}\b(?:-\d+)?)/).map((part, k) => k % 2 ? part : cyrPart(part)).join('');
+  function cyrPart(s) {
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const two = s.substr(i, 2);
+    if (di[two]) { out += di[two]; i++; continue; }
+    out += m[s[i]] ?? s[i];
+  }
+  return out;
+  }
+}
+
+// ---------- Brojevi i zaokruživanje ----------
+function parseNum(str) {
+  if (str == null) return null;
+  let s = String(str).trim().replace(/\s+/g, '').replace(/−/g, '-').replace(',', '.');
+  s = s.replace(/[·x×]10\^?([-+]?\d+)/, 'e$1');
+  if (s === '') return null;
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
+  return parseFloat(s);
+}
+// "59 ± 1", "59+-1", "59 +/- 1", "59"
+function parsePM(str) {
+  const s = String(str ?? '').trim();
+  if (!s) return {v: null, e: null};
+  const parts = s.split(/±|\+\/-|\+-/);
+  const v = parseNum(parts[0]);
+  const e = parts.length > 1 ? parseNum(parts[1]) : null;
+  if (Number.isNaN(v) || Number.isNaN(e) || parts.length > 2 || v === null) return {bad: s};
+  return {v, e: e === null ? null : Math.abs(e)};
+}
+function fmtNum(v, dec) {
+  if (v == null || !isFinite(v)) return '—';
+  dec = Math.max(0, Math.min(12, dec));
+  let s = (Math.abs(v) < 1e-14 ? 0 : v).toFixed(dec);
+  if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
+  return s.replace('-', '−').replace('.', ',');
+}
+// Za unos/prikaz sirovih brojeva (bez gubitka cifara)
+function fmtRaw(v) {
+  if (v == null || !isFinite(v)) return '';
+  let s = String(+v.toPrecision(12));
+  if (/e/.test(s)) { const [m, e] = s.split('e'); return m.replace('.', ',') + '·10' + sup(parseInt(e)); }
+  return s.replace('.', ',');
+}
+function fmtSig(v, sig = 4) {
+  if (v == null || !isFinite(v)) return '—';
+  if (v === 0) return '0';
+  const ex = Math.floor(Math.log10(Math.abs(v)));
+  if (ex < -3 || ex >= 6) {
+    const m = v / Math.pow(10, ex);
+    return fmtNum(m, sig - 1).replace(/,?0+$/, '') + '·10' + sup(ex);
+  }
+  let s = fmtNum(v, Math.max(0, sig - 1 - ex));
+  if (s.includes(',')) s = s.replace(/0+$/, '').replace(/,$/, '');
+  return s;
+}
+// Majoriranje: greška se zaokružuje NAVIŠE na 1 značajnu cifru (2 ako počinje sa 1),
+// vrednost na isto decimalno mesto.
+function roundPM(v, e, twoDigits = true) {
+  if (v == null || !isFinite(v)) return {ok: false, text: '—'};
+  if (!(e > 0) || !isFinite(e)) return {ok: true, v, e: 0, text: fmtSig(v, 4), txtV: fmtSig(v, 4), txtE: '0', n: 0, dec: 0};
+  const big = Math.max(Math.abs(v), e);
+  let n = 0;
+  const ee = Math.floor(Math.log10(e));
+  if (big >= 1e5 || ee <= -5) n = Math.floor(Math.log10(big));
+  const sc = Math.pow(10, n), vs = v / sc, es = e / sc;
+  let ex = Math.floor(Math.log10(es));
+  const lead = es / Math.pow(10, ex);
+  const digits = twoDigits && lead < 2 ? 2 : 1;
+  let q = ex - digits + 1;
+  const p = Math.pow(10, q);
+  let eR = Math.ceil(es / p - 1e-7) * p;
+  const vR = Math.round(vs / p) * p;
+  const dec = Math.max(0, -q);
+  const txtV = fmtNum(vR, dec), txtE = fmtNum(eR, dec);
+  const text = n ? `(${txtV} ± ${txtE})·10${sup(n)}` : `${txtV} ± ${txtE}`;
+  return {ok: true, v: vR * sc, e: eR * sc, txtV, txtE, n, dec, text};
+}
+function fmtPct(r) {
+  if (!isFinite(r)) return '—';
+  const p = r * 100;
+  return fmtNum(p, p < 10 ? 1 : 0) + '%';
+}
+function rating(rel) {
+  if (rel == null || !isFinite(rel)) return {cls: 'muted', label: 'Nema rezultata', tone: ''};
+  if (rel <= 0.05) return {cls: 'c-success', label: 'Precizno', tone: 'ok'};
+  if (rel <= 0.10) return {cls: 'c-warning', label: 'Prihvatljivo', tone: 'warn'};
+  return {cls: 'c-error', label: 'Neprecizno — ponoviti', tone: 'err', short: 'Ponoviti'};
+}
+
+// ---------- Parser formula ----------
+const FNS = ['sin','cos','tan','tg','ctg','asin','acos','atan','arcsin','arccos','arctg','sqrt','ln','log','exp','abs'];
+function tokenize(src) {
+  const t = []; let i = 0;
+  const s = src.replace(/·|×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/²/g, '^2').replace(/³/g, '^3');
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    const num = /^(\d+[.,]?\d*|[.,]\d+)(e[-+]?\d+)?/i.exec(s.slice(i));
+    if (num) { t.push({k: 'n', v: parseFloat(num[0].replace(',', '.'))}); i += num[0].length; continue; }
+    const id = /^[A-Za-z_\u0370-\u03FF][A-Za-z0-9_\u0370-\u03FF]*/.exec(s.slice(i));
+    if (id) { t.push({k: 'id', v: id[0]}); i += id[0].length; continue; }
+    if ('+-*/^()'.includes(c)) { t.push({k: c}); i++; continue; }
+    throw new Error(`Nepoznat znak „${c}“`);
+  }
+  return t;
+}
+function parseFormula(src) {
+  const toks = tokenize(src); let p = 0;
+  const peek = () => toks[p], next = () => toks[p++];
+  const expect = k => { if (!toks[p] || toks[p].k !== k) throw new Error(k === ')' ? 'Nedostaje „)“' : `Očekivano „${k}“`); p++; };
+  function expr() { let a = term(); while (peek() && (peek().k === '+' || peek().k === '-')) { const op = next().k; a = {t: 'bin', op, a, b: term()}; } return a; }
+  function term() { let a = unary(); while (peek() && (peek().k === '*' || peek().k === '/')) { const op = next().k; a = {t: 'bin', op, a, b: unary()}; } return a; }
+  function unary() { if (peek() && peek().k === '-') { next(); return {t: 'neg', a: unary()}; } if (peek() && peek().k === '+') { next(); return unary(); } return power(); }
+  function power() { const a = atom(); if (peek() && peek().k === '^') { next(); return {t: 'bin', op: '^', a, b: unary()}; } return a; }
+  function atom() {
+    const tk = next();
+    if (!tk) throw new Error('Formula je nepotpuna');
+    if (tk.k === 'n') return {t: 'num', v: tk.v};
+    if (tk.k === 'id') {
+      let name = tk.v;
+      if (FNS.includes(name) && peek() && peek().k === '(') { next(); const a = expr(); expect(')'); return {t: 'fn', n: name, a}; }
+      if (name === 'π') name = 'pi';
+      for (const [k, v] of Object.entries(GREEK)) if (v === name) name = k;
+      return {t: 'var', n: name};
+    }
+    if (tk.k === '(') { const a = expr(); expect(')'); return a; }
+    throw new Error(`Neočekivano „${tk.k}“`);
+  }
+  if (!toks.length) throw new Error('Formula je prazna');
+  const ast = expr();
+  if (p < toks.length) throw new Error(`Višak u formuli kod „${toks[p].v ?? toks[p].k}“`);
+  return ast;
+}
+function varsOf(ast, set = new Set()) {
+  if (!ast) return set;
+  if (ast.t === 'var' && ast.n !== 'pi') set.add(ast.n);
+  if (ast.a) varsOf(ast.a, set);
+  if (ast.b) varsOf(ast.b, set);
+  return set;
+}
+class MathErr extends Error {}
+function evalAst(ast, env, deg) {
+  const k = deg ? Math.PI / 180 : 1;
+  const ev = n => {
+    switch (n.t) {
+      case 'num': return n.v;
+      case 'var': if (n.n === 'pi') return Math.PI; if (!(n.n in env)) throw new MathErr(`Nepoznat simbol „${n.n}“`); return env[n.n];
+      case 'neg': return -ev(n.a);
+      case 'bin': {
+        const a = ev(n.a), b = ev(n.b);
+        if (n.op === '+') return a + b; if (n.op === '-') return a - b; if (n.op === '*') return a * b;
+        if (n.op === '/') { if (b === 0) throw new MathErr('Deljenje nulom'); return a / b; }
+        const r = Math.pow(a, b); if (!isFinite(r)) throw new MathErr('Van domena (stepen)'); return r;
+      }
+      case 'fn': {
+        const a = ev(n.a);
+        const dom = c => { if (!c) throw new MathErr(`Van domena funkcije ${n.n}`); };
+        switch (n.n) {
+          case 'sin': return Math.sin(a * k); case 'cos': return Math.cos(a * k);
+          case 'tan': case 'tg': return Math.tan(a * k);
+          case 'ctg': { const t = Math.tan(a * k); if (t === 0) throw new MathErr('Deljenje nulom'); return 1 / t; }
+          case 'asin': case 'arcsin': dom(Math.abs(a) <= 1); return Math.asin(a) / k;
+          case 'acos': case 'arccos': dom(Math.abs(a) <= 1); return Math.acos(a) / k;
+          case 'atan': case 'arctg': return Math.atan(a) / k;
+          case 'sqrt': dom(a >= 0); return Math.sqrt(a);
+          case 'ln': dom(a > 0); return Math.log(a);
+          case 'log': dom(a > 0); return Math.log10(a);
+          case 'exp': return Math.exp(a);
+          case 'abs': return Math.abs(a);
+        }
+      }
+    }
+    throw new MathErr('Neispravna formula');
+  };
+  return ev(ast);
+}
+// Monom: koef · Π x_i^p_i (za formulu relativne greške)
+function monomial(ast) {
+  switch (ast.t) {
+    case 'num': return {c: ast.v, p: {}};
+    case 'var': return ast.n === 'pi' ? {c: Math.PI, p: {}} : {c: 1, p: {[ast.n]: 1}};
+    case 'neg': { const m = monomial(ast.a); return m && {c: -m.c, p: m.p}; }
+    case 'fn': if (ast.n === 'sqrt') { const m = monomial(ast.a); if (!m) return null; const p = {}; for (const k in m.p) p[k] = m.p[k] / 2; return {c: Math.sqrt(Math.abs(m.c)), p}; } return null;
+    case 'bin': {
+      if (ast.op === '^') { if (ast.b.t !== 'num' && !(ast.b.t === 'neg' && ast.b.a.t === 'num')) return null; const e = ast.b.t === 'num' ? ast.b.v : -ast.b.a.v; const m = monomial(ast.a); if (!m) return null; const p = {}; for (const k in m.p) p[k] = m.p[k] * e; return {c: Math.pow(m.c, e), p}; }
+      if (ast.op === '*' || ast.op === '/') {
+        const a = monomial(ast.a), b = monomial(ast.b); if (!a || !b) return null;
+        const s = ast.op === '*' ? 1 : -1; const p = {...a.p};
+        for (const k in b.p) p[k] = (p[k] || 0) + s * b.p[k];
+        return {c: ast.op === '*' ? a.c * b.c : a.c / b.c, p};
+      }
+      return null;
+    }
+  }
+  return null;
+}
+// Lep prikaz formule
+const PREC = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3};
+function prettyAst(ast, labels = {}, subst = null) {
+  const name = n => n === 'pi' ? 'π' : (labels[n] ?? prettySym(n));
+  // strict = desni operand ne-asocijativne operacije (− ili /) traži zagradu i pri istom prioritetu
+  const pr = (n, parent = 0, strict = false) => {
+    let s, my;
+    switch (n.t) {
+      case 'num': s = fmtSig(n.v, 6); my = n.v < 0 ? 0 : 9; break;
+      case 'var': {
+        const sub = subst && n.n !== 'pi' && n.n in subst;
+        s = sub ? subst[n.n] : name(n.n);
+        my = sub && (s.startsWith('−') || s.includes('·10')) ? 2.5 : 9; break;
+      }
+      case 'neg': s = '−' + pr(n.a, 2.6); my = 2.6; break;
+      case 'fn': {
+        const fn = {tg: 'tan', arctg: 'atan', arcsin: 'asin', arccos: 'acos'}[n.n] ?? n.n;
+        s = fn === 'sqrt' ? `√(${pr(n.a)})` : fn === 'abs' ? `|${pr(n.a)}|` : `${fn}(${pr(n.a)})`; my = 9; break;
+      }
+      case 'bin': {
+        my = PREC[n.op];
+        if (n.op === '^') {
+          const base = pr(n.a, 3.5);
+          if (n.b.t === 'num' && Number.isInteger(n.b.v) && n.b.v >= 0 && n.b.v < 10) s = base + sup(n.b.v);
+          else s = base + '^(' + pr(n.b) + ')';
+          my = 3.5; break;
+        }
+        const op = {'+': ' + ', '-': ' − ', '*': ' · ', '/': ' / '}[n.op];
+        s = pr(n.a, my) + op + pr(n.b, my, n.op === '-' || n.op === '/');
+        break;
+      }
+    }
+    if (my < parent || (strict && my === parent)) return `(${s})`;
+    return s;
+  };
+  return pr(ast);
+}
+// Par vrednost ± greška sa istim brojem decimala (0,0100 ± 0,0001)
+function decimalsOf(v) { if (v == null || !isFinite(v)) return 0; const s = String(+v.toPrecision(12)); if (/e-/.test(s)) return 13; const i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; }
+function fmtPair(v, e) {
+  if (!(e > 0)) return fmtRaw(v);
+  const d = Math.max(decimalsOf(v), decimalsOf(e));
+  if (d > 8 || Math.abs(v) >= 1e6) return fmtRaw(v) + ' ± ' + fmtRaw(e);
+  return fmtNum(v, d).replace('−', '-') + ' ± ' + fmtNum(e, d);
+}
+
+// ---------- Model vežbe ----------
+const DEFAULT_PDF = {header: true, task: true, table: true, calc: true, graph: true, result: true, conclusion: true};
+function blankExercise(profile = {}) {
+  return {
+    id: uid(), title: 'Nova vežba', student: profile.name || '', studentCyr: '', group: profile.group || '', date: todayISO(), updated: Date.now(),
+    task: '', equipment: '', theory: '', conclusion: '', angleUnit: 'deg',
+    constants: [],
+    columns: [
+      {sym: 'x', unit: '', type: 'input', err: 0},
+      {sym: 'y', unit: '', type: 'input', err: 0},
+    ],
+    rows: [{inc: true, v: {}}, {inc: true, v: {}}, {inc: true, v: {}}],
+    errDisplay: 'together', twoDigits: true,
+    result: {mode: 'mean', col: 'y', meanMethod: 'max', slopeSym: 'k', slopeUnit: '', slopeFormula: 'k', known: ''},
+    graph: {x: 'x', y: 'y', fromZero: true, manual: false, A: null, B: null},
+    pdf: {...DEFAULT_PDF},
+  };
+}
+function rowsFrom(cols, data, opts = {}) {
+  return data.map((r, i) => ({inc: !(opts.off || []).includes(i), v: Object.fromEntries(cols.map((c, j) => [c, {v: r[j], e: null}]))}));
+}
+const EXAMPLES = [
+  {key: 'resetka', area: 'Optika', make: p => ({
+    ...blankExercise(p), title: 'Vežba 2: Difrakciona rešetka (Natrijum)', angleUnit: 'rad',
+    task: 'Odrediti talasnu dužinu monohromatske svetlosti natrijumove lampe pomoću optičke difrakcione rešetke.',
+    equipment: 'Natrijumova lampa, optička klupa, difrakciona rešetka (N = 100 mm⁻¹), zaklon sa milimetarskom skalom, metarska traka.',
+    theory: 'Uslov za maksimum n-tog reda je d·sin θ = n·λ. Za male uglove važi sin θ ≈ tg θ = z/L, pa je λ = d·z / (n·L), gde je z rastojanje maksimuma od centralnog, a L rastojanje rešetke od zaklona.',
+    constants: [{sym: 'd', val: 0.0100, err: 0.0001, unit: 'mm'}],
+    columns: [
+      {sym: 'n', unit: '', type: 'input', err: 0},
+      {sym: 'z', unit: 'mm', type: 'input', err: 1},
+      {sym: 'L', unit: 'mm', type: 'input', err: 2},
+      {sym: 'lambda', unit: 'nm', type: 'calc', formula: 'd*z/(n*L)*1e6'},
+    ],
+    rows: rowsFrom(['n', 'z', 'L'], [[1, 59, 1000], [2, 118, 1000], [3, 176, 1000], [4, 251, 1000], [5, 294, 1000]], {off: [3]}),
+    result: {mode: 'mean', col: 'lambda', meanMethod: 'max', slopeSym: 'k', slopeUnit: 'mm', slopeFormula: 'k', known: '589,3'},
+    graph: {x: 'n', y: 'z', fromZero: true, manual: false, A: null, B: null},
+  })},
+  {key: 'torziono', area: 'Mehanika', make: p => ({
+    ...blankExercise(p), title: 'Vežba 3: Torziono klatno', angleUnit: 'rad',
+    task: 'Odrediti torzionu konstantu žice D merenjem perioda torzionog klatna za različita rastojanja tegova od ose.',
+    equipment: 'Torziono klatno sa dva tega mase m, štoperica, lenjir.',
+    theory: 'Period klatna je T = 2π·√(I/D), gde je I = I₀ + 2m·r². Odatle je T² = 4π²I₀/D + (8π²m/D)·r², pa se iz nagiba k grafika T²(r²) dobija D = 8π²m / k. Vreme t meri se za 10 oscilacija.',
+    constants: [{sym: 'm', val: 0.0500, err: 0.0005, unit: 'kg'}],
+    columns: [
+      {sym: 'r', unit: 'm', type: 'input', err: 0.001},
+      {sym: 't', unit: 's', type: 'input', err: 0.2, label: 't₁₀'},
+      {sym: 'T', unit: 's', type: 'calc', formula: 't/10'},
+      {sym: 'r2', unit: 'm²', type: 'calc', formula: 'r^2', label: 'r²'},
+      {sym: 'T2', unit: 's²', type: 'calc', formula: 'T^2', label: 'T²'},
+    ],
+    rows: rowsFrom(['r', 't'], [[0.05, 21.0], [0.08, 28.9], [0.11, 37.2], [0.14, 46.3], [0.17, 55.1], [0.20, 64.5]]),
+    result: {mode: 'slope', col: 'T2', meanMethod: 'max', slopeSym: 'D', slopeUnit: 'N·m/rad', slopeFormula: '8*pi^2*m/k', known: ''},
+    graph: {x: 'r2', y: 'T2', fromZero: true, manual: false, A: null, B: null},
+  })},
+  {key: 'prelamanje', area: 'Optika', make: p => ({
+    ...blankExercise(p), title: 'Vežba 4: Indeks prelamanja stakla', angleUnit: 'deg',
+    task: 'Odrediti indeks prelamanja stakla merenjem upadnog i prelomnog ugla svetlosnog zraka na planparalelnoj ploči.',
+    equipment: 'Planparalelna staklena ploča, svetlosni izvor sa prorezom, kružni uglomer.',
+    theory: 'Prema Snelijusovom zakonu, n = sin α / sin β, gde je α upadni, a β prelomni ugao. Iz grafika sin α u zavisnosti od sin β, nagib prave je indeks prelamanja n.',
+    constants: [],
+    columns: [
+      {sym: 'alpha', unit: '°', type: 'input', err: 0.5},
+      {sym: 'beta', unit: '°', type: 'input', err: 0.5},
+      {sym: 'n', unit: '', type: 'calc', formula: 'sin(alpha)/sin(beta)'},
+      {sym: 'sb', unit: '', type: 'calc', formula: 'sin(beta)', label: 'sin β'},
+      {sym: 'sa', unit: '', type: 'calc', formula: 'sin(alpha)', label: 'sin α'},
+    ],
+    rows: rowsFrom(['alpha', 'beta'], [[20, 13.0], [30, 19.5], [40, 25.5], [50, 30.5], [60, 35.5]]),
+    result: {mode: 'mean', col: 'n', meanMethod: 'max', slopeSym: 'n', slopeUnit: '', slopeFormula: 'k', known: '1,50'},
+    graph: {x: 'sb', y: 'sa', fromZero: true, manual: false, A: null, B: null},
+  })},
+];
+
+// ---------- Računanje ----------
+const astCache = new Map();
+function getAst(f) {
+  if (!astCache.has(f)) { try { astCache.set(f, {ast: parseFormula(f)}); } catch (e) { astCache.set(f, {err: e.message}); } }
+  return astCache.get(f);
+}
+function colLabel(c) { return c ? (c.label || prettySym(c.sym)) : '?'; }
+function labelMap(ex) { const m = {}; for (const c of ex.columns) m[c.sym] = colLabel(c); for (const k of ex.constants) m[k.sym] = prettySym(k.sym); return m; }
+function unitOf(ex, sym) { const c = ex.columns.find(c => c.sym === sym); if (c) return c.unit; const k = ex.constants.find(k => k.sym === sym); return k ? k.unit : ''; }
+
+// Δf = Σ |∂f/∂x_i|·Δx_i  (metod maksimalne greške, numerički izvodi)
+function propagate(ast, vals, errs, deg) {
+  const f = evalAst(ast, vals, deg);
+  const parts = [];
+  for (const v of varsOf(ast)) {
+    const dx = errs[v] || 0;
+    if (!(dx > 0)) continue;
+    const x = vals[v];
+    const h = Math.max(Math.abs(x) * 1e-6, 1e-12);
+    let d;
+    try { d = (evalAst(ast, {...vals, [v]: x + h}, deg) - evalAst(ast, {...vals, [v]: x - h}, deg)) / (2 * h); }
+    catch { try { d = (evalAst(ast, {...vals, [v]: x + h}, deg) - f) / h; } catch { d = (f - evalAst(ast, {...vals, [v]: x - h}, deg)) / h; } }
+    parts.push({v, d, dx, term: Math.abs(d) * dx});
+  }
+  return {f, e: parts.reduce((s, p) => s + p.term, 0), parts};
+}
+
+function compute(ex) {
+  const deg = ex.angleUnit === 'deg';
+  const cv = {}, ce = {};
+  for (const k of ex.constants) { cv[k.sym] = k.val; ce[k.sym] = k.err || 0; }
+  const colErr = {};
+  const known = new Set(Object.keys(cv));
+  ex.columns.forEach(c => {
+    if (c.type === 'calc') {
+      const A = getAst(c.formula || '');
+      if (A.err) colErr[c.sym] = A.err;
+      else { const miss = [...varsOf(A.ast)].filter(v => !known.has(v)); if (miss.length) colErr[c.sym] = `Nepoznat simbol „${miss.join(', ')}“` + (ex.columns.some(x => miss.includes(x.sym)) ? ' (kolona mora biti levo)' : ''); }
+    }
+    known.add(c.sym);
+  });
+  const rows = ex.rows.map(row => {
+    const vals = {...cv}, errs = {...ce}, cells = {};
+    for (const c of ex.columns) {
+      if (c.type === 'input') {
+        const cell = row.v[c.sym] || {};
+        if (cell.bad != null) { cells[c.sym] = {err: 'Neispravan unos'}; continue; }
+        if (cell.v == null) { cells[c.sym] = {empty: true}; continue; }
+        const e = cell.e != null ? cell.e : (c.err || 0);
+        vals[c.sym] = cell.v; errs[c.sym] = e;
+        cells[c.sym] = {v: cell.v, e};
+      } else {
+        if (colErr[c.sym]) { cells[c.sym] = {err: 'Greška u formuli'}; continue; }
+        const ast = getAst(c.formula).ast;
+        const deps = [...varsOf(ast)];
+        const depBad = deps.find(d => cells[d] && cells[d].err);
+        if (depBad) { cells[c.sym] = {err: `Proveri ${labelMap(ex)[depBad]}`}; continue; }
+        if (deps.some(d => !(d in vals))) { cells[c.sym] = {empty: true}; continue; }
+        try {
+          const r = propagate(ast, vals, errs, deg);
+          if (!isFinite(r.f)) throw new MathErr('Rezultat nije konačan');
+          vals[c.sym] = r.f; errs[c.sym] = r.e;
+          cells[c.sym] = {v: r.f, e: r.e, parts: r.parts, vals: {...vals}, errs: {...errs}};
+        } catch (e) { cells[c.sym] = {err: e instanceof MathErr ? e.message : 'Greška'}; }
+      }
+    }
+    return {inc: row.inc, cells};
+  });
+  const out = {rows, colErr, cv, ce};
+  out.graph = computeGraph(ex, out);
+  out.result = computeResult(ex, out);
+  return out;
+}
+
+// ---------- Grafik: tačke, prava, razmera ----------
+function niceUp(x) {
+  if (!(x > 0)) return 1;
+  const e = Math.floor(Math.log10(x)), b = x / Math.pow(10, e);
+  const n = [1, 2, 2.5, 5, 10].find(k => k >= b - 1e-9);
+  return n * Math.pow(10, e);
+}
+function nextNice(u) { return niceUp(u * 1.0001 + 1e-15); }
+function axisScale(min, max, cm, fromZero) {
+  if (fromZero) { min = Math.min(0, min); max = Math.max(0, max); }
+  if (!(max > min)) { const d = Math.abs(max) * 0.1 || 1; min -= d; max += d; }
+  let unit = niceUp((max - min) / cm);
+  for (let i = 0; i < 40; i++) {
+    let start = Math.floor(min / unit + 1e-9) * unit;
+    if (fromZero && min >= 0) start = 0;
+    if (start + cm * unit >= max - 1e-12) return {start, unit, cm};
+    unit = nextNice(unit);
+  }
+  return {start: min, unit: (max - min) / cm, cm};
+}
+function computeGraph(ex, C) {
+  const gx = ex.graph.x, gy = ex.graph.y;
+  const pts = [];
+  C.rows.forEach((r, i) => {
+    const a = r.cells[gx], b = r.cells[gy];
+    if (!r.inc || !a || !b || a.v == null || b.v == null || a.err || b.err) return;
+    pts.push({i, x: a.v, y: b.v, ex: a.e || 0, ey: b.e || 0});
+  });
+  const g = {pts, ok: pts.length >= 2};
+  if (!g.ok) return g;
+  const n = pts.length, mx = pts.reduce((s, p) => s + p.x, 0) / n, my = pts.reduce((s, p) => s + p.y, 0) / n;
+  let sxx = 0, sxy = 0; for (const p of pts) { sxx += (p.x - mx) ** 2; sxy += (p.x - mx) * (p.y - my); }
+  if (sxx === 0) { g.ok = false; g.why = 'Sve tačke imaju istu x vrednost'; return g; }
+  const kFit = sxy / sxx, bFit = my - kFit * mx;
+  g.fit = {k: kFit, b: bFit};
+  // razmere: ekran (24×14 cm) i papir A4 (16×21 cm)
+  const xs = pts.flatMap(p => [p.x - p.ex, p.x + p.ex]), ys = pts.flatMap(p => [p.y - p.ey, p.y + p.ey]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...ys), ymax = Math.max(...ys);
+  const fz = ex.graph.fromZero;
+  g.screen = {X: axisScale(xmin, xmax, 24, fz), Y: axisScale(ymin, ymax, 14, fz)};
+  g.paper = {X: axisScale(xmin, xmax, 16, fz), Y: axisScale(ymin, ymax, 21, fz)};
+  // tačke A i B
+  if (ex.graph.manual && ex.graph.A && ex.graph.B && ex.graph.A.x !== ex.graph.B.x) { g.A = ex.graph.A; g.B = ex.graph.B; g.manual = true; }
+  else {
+    const sx = g.paper.X.unit / 10;
+    const dx = Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x));
+    let xa = Math.round((Math.min(...pts.map(p => p.x)) + 0.15 * dx) / sx) * sx;
+    let xb = Math.round((Math.max(...pts.map(p => p.x)) - 0.15 * dx) / sx) * sx;
+    if (xb <= xa) { xa = Math.min(...pts.map(p => p.x)); xb = Math.max(...pts.map(p => p.x)); }
+    g.A = {x: xa, y: kFit * xa + bFit}; g.B = {x: xb, y: kFit * xb + bFit}; g.manual = false;
+  }
+  const k = (g.B.y - g.A.y) / (g.B.x - g.A.x), b = g.A.y - k * g.A.x;
+  g.k = k; g.b = b;
+  // greška nagiba: Δk = (Δy/|yB−yA| + Δx/|xB−xA|)·|k|
+  const dY = pts.reduce((s, p) => s + p.ey, 0) / n, dX = pts.reduce((s, p) => s + p.ex, 0) / n;
+  g.dY = dY; g.dX = dX;
+  const ry = Math.abs(g.B.y - g.A.y) > 0 ? dY / Math.abs(g.B.y - g.A.y) : 0;
+  const rx = dX / Math.abs(g.B.x - g.A.x);
+  g.rk = {ry, rx};
+  g.dk = (ry + rx) * Math.abs(k);
+  g.db = dY + Math.abs(g.A.x) * g.dk;
+  // tačke van prave (traka greške ne dodiruje pravu)
+  for (const p of pts) {
+    const y1 = k * (p.x - p.ex) + b, y2 = k * (p.x + p.ex) + b;
+    const lo = Math.min(y1, y2), hi = Math.max(y1, y2);
+    const tol = Math.max(p.ey, 1e-12 * Math.abs(p.y));
+    p.out = (p.y + tol < lo) || (p.y - tol > hi);
+  }
+  return g;
+}
+
+// ---------- Konačan rezultat ----------
+function computeResult(ex, C) {
+  const R = ex.result, two = ex.twoDigits;
+  const res = {mode: R.mode};
+  if (R.mode === 'slope') {
+    const g = C.graph;
+    if (!g.ok) return {...res, empty: 'Za račun sa grafika potrebne su bar dve tačke.'};
+    res.sym = R.slopeSym || 'k'; res.unit = R.slopeUnit || '';
+    const f = (R.slopeFormula || 'k').trim() || 'k';
+    const A = getAst(f);
+    if (A.err) return {...res, empty: 'Formula iz nagiba: ' + A.err};
+    const vals = {...C.cv, k: g.k, b: g.b}, errs = {...C.ce, k: g.dk, b: g.db};
+    const miss = [...varsOf(A.ast)].filter(v => !(v in vals));
+    if (miss.length) return {...res, empty: `Formula iz nagiba koristi nepoznat simbol „${miss.join(', ')}“ (dozvoljeno: k, b i konstante).`};
+    try {
+      const r = propagate(A.ast, vals, errs, ex.angleUnit === 'deg');
+      Object.assign(res, {v: r.f, e: r.e, parts: r.parts, ast: A.ast, vals, errs});
+    } catch (e) { return {...res, empty: e.message}; }
+  } else {
+    const col = ex.columns.find(c => c.sym === R.col) || ex.columns.find(c => c.type === 'calc') || ex.columns[0];
+    if (!col) return {...res, empty: 'Tabela nema kolona.'};
+    res.sym = col.sym; res.label = colLabel(col); res.unit = col.unit;
+    const items = C.rows.map((r, i) => ({i, inc: r.inc, c: r.cells[col.sym]})).filter(o => o.inc && o.c && o.c.v != null && !o.c.err);
+    res.items = items.map(o => ({i: o.i, v: o.c.v, e: o.c.e || 0, r: roundPM(o.c.v, o.c.e, two)}));
+    if (!items.length) return {...res, empty: 'Nema uključenih redova sa izračunatom vrednošću.'};
+    const n = items.length, mean = items.reduce((s, o) => s + o.c.v, 0) / n;
+    const maxdev = Math.max(...items.map(o => Math.abs(o.c.v - mean)));
+    const meanerr = items.reduce((s, o) => s + (o.c.e || 0), 0) / n;
+    res.mean = mean; res.maxdev = maxdev; res.meanerr = meanerr; res.n = n;
+    const m = R.meanMethod;
+    res.v = mean;
+    res.e = m === 'maxdev' ? maxdev : m === 'meanerr' ? meanerr : Math.max(maxdev, meanerr);
+    if (R.mode === 'rows') {
+      const rels = res.items.map(o => o.r.e / Math.abs(o.r.v)).filter(isFinite);
+      res.rowsRel = rels.length ? Math.max(...rels) : NaN;
+    }
+    // doprinosi grešci (prvi uključen red) za kolonu
+    res.parts = items[0].c.parts;
+  }
+  res.r = roundPM(res.v, res.e, two);
+  res.rel = res.r.ok && res.r.v !== 0 ? res.r.e / Math.abs(res.r.v) : NaN;
+  if (R.mode === 'rows' && isFinite(res.rowsRel)) res.rel = res.rowsRel;
+  const kv = parseNum(R.known);
+  if (kv != null && !Number.isNaN(kv) && res.r.ok) {
+    const dev = Math.abs(res.r.v - kv);
+    res.known = {v: kv, dev, agree: dev <= res.r.e + 1e-12 * Math.abs(kv), k: res.r.e > 0 ? dev / res.r.e : Infinity, relDev: dev / Math.abs(kv)};
+  }
+  return res;
+}
+function resultText(ex, res, withSym = true) {
+  if (!res || !res.r || !res.r.ok) return '—';
+  const sym = res.label || prettySym(res.sym);
+  const u = res.unit ? ' ' + res.unit : '';
+  const body = res.r.e > 0 && !res.r.n ? `(${res.r.text})${u}` : `${res.r.text}${u}`;
+  return (withSym ? sym + ' = ' : '') + body;
+}
+
+// ---------- Skladište ----------
+const KEY = 'fizikalab.v1';
+let store;
+function loadStore() {
+  try { store = JSON.parse(localStorage.getItem(KEY)); } catch { store = null; }
+  if (!store || !Array.isArray(store.exercises)) {
+    store = {exercises: [], profile: {name: 'Jelena Nikolić', group: 'III-2'}};
+    const ex = EXAMPLES[0].make(store.profile); ex.date = todayISO(); store.exercises.push(ex);
+    saveStore();
+  }
+  store.exercises.forEach(migrate);
+}
+function migrate(ex) {
+  ex.pdf = {...DEFAULT_PDF, ...(ex.pdf || {})};
+  ex.result = {mode: 'mean', meanMethod: 'max', slopeFormula: 'k', slopeSym: 'k', slopeUnit: '', known: '', ...(ex.result || {})};
+  ex.graph = {fromZero: true, manual: false, ...(ex.graph || {})};
+  ex.constants = ex.constants || []; ex.columns = ex.columns || []; ex.rows = ex.rows || [];
+  if (ex.twoDigits == null) ex.twoDigits = true;
+  if (!ex.errDisplay) ex.errDisplay = 'together';
+  if (!ex.angleUnit) ex.angleUnit = 'deg';
+  return ex;
+}
+let saveTimer = null, savedAt = Date.now();
+function saveStore() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); savedAt = Date.now(); }
+  catch (e) { toast('Čuvanje u pregledaču nije uspelo — sačuvaj vežbu kao fajl.'); }
+}
+function touch() { if (cur) cur.updated = Date.now(); clearTimeout(saveTimer); saveTimer = setTimeout(saveStore, 250); }
+
+// ---------- Stanje interfejsa ----------
+let view = 'home', cur = null, C = null;
+let undoStack = [], pendingSnap = null;
+const ui = {selCol: null, selCell: null, pdfPage: 1};
+function snapshot() { return JSON.stringify(cur); }
+function pushHistory(snap) { undoStack.push(snap ?? snapshot()); if (undoStack.length > 80) undoStack.shift(); }
+function mutate(fn, rerender = true) { pushHistory(); fn(); touch(); if (rerender) render(); }
+function undo() {
+  if (!undoStack.length) { toast('Nema izmena za opoziv.'); return; }
+  const prev = JSON.parse(undoStack.pop());
+  const i = store.exercises.findIndex(e => e.id === cur.id);
+  store.exercises[i] = prev; cur = prev; touch(); render(); toast('Poslednja izmena je opozvana.');
+}
+function openExercise(id, tab = 'tabela') {
+  cur = store.exercises.find(e => e.id === id); if (!cur) return;
+  undoStack = []; ui.selCol = (cur.columns.find(c => c.type === 'calc') || cur.columns[0] || {}).sym; ui.selCell = null;
+  view = tab; render(); window.scrollTo(0, 0);
+}
+function goHome() { cur = null; view = 'home'; render(); }
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ---------- Render ----------
+function render() {
+  const app = document.getElementById('app');
+  const active = document.activeElement;
+  const fk = active && active.dataset ? active.dataset.k : null;
+  const selStart = active && 'selectionStart' in active ? (() => { try { return active.selectionStart; } catch { return null; } })() : null;
+  const typing = active && active.dataset && active.dataset.cell != null ? active.value : null;
+  const scrollY = window.scrollY;
+  if (cur) C = compute(cur);
+  app.innerHTML = view === 'home' ? viewHome() : shell(view);
+  if (view === 'grafik') bindGraph();
+  if (view === 'pdf') fitPreview();
+  if (fk) {
+    const el = app.querySelector(`[data-k="${CSS.escape(fk)}"]`);
+    if (el && typing != null && el.dataset.cell != null && el.value !== typing) el.value = typing; // ne gubi započet unos
+    if (el) { el.focus({preventScroll: true}); if (selStart != null && el.setSelectionRange) { try { el.setSelectionRange(selStart, selStart); } catch {} } }
+  }
+  window.scrollTo(0, scrollY);
+}
+
+function viewHome() {
+  const list = [...store.exercises].sort((a, b) => b.updated - a.updated);
+  const rowsH = list.map(ex => {
+    let res; try { res = compute(ex).result; } catch { res = null; }
+    const rt = rating(res && res.rel);
+    const calcCol = ex.result.mode === 'slope' ? `${prettySym(ex.result.slopeSym)} iz nagiba` : (() => { const c = ex.columns.find(c => c.sym === ex.result.col) || ex.columns.find(c => c.type === 'calc'); return c && c.type === 'calc' ? `${colLabel(c)} = ${prettyAst(getAst(c.formula).ast || {t: 'num', v: 0}, labelMap(ex))}` : '—'; })();
+    return `<tr>
+      <td><div class="t-sm">${esc(ex.title)}</div><div class="b-sm muted">${esc(ex.student || 'Bez imena')}${ex.group ? ' · Grupa ' + esc(ex.group) : ''} · ${ex.rows.length} ${ex.rows.length % 10 === 1 && ex.rows.length !== 11 ? 'merenje' : 'merenja'}</div></td>
+      <td class="m-sm" style="max-width:260px">${esc(calcCol)}</td>
+      <td class="m-sm muted">${fmtDate(new Date(ex.updated).toISOString().slice(0, 10))}</td>
+      <td class="l-sm ${rt.cls}">${res && isFinite(res.rel) ? esc(rt.short || rt.label) + ' · ' + fmtPct(res.rel) : '<span class="muted">—</span>'}</td>
+      <td><div class="row g4" style="justify-content:flex-end">
+        <button class="btn pri" data-act="open" data-id="${ex.id}">Otvori</button>
+        <button class="btn icon" title="Kopiraj vežbu" aria-label="Kopiraj vežbu" data-act="dup" data-id="${ex.id}">${ic('copy', 's16')}</button>
+        <button class="btn icon" title="Preimenuj vežbu" aria-label="Preimenuj vežbu" data-act="rename" data-id="${ex.id}">${ic('edit', 's16')}</button>
+        <button class="btn icon danger" title="Obriši vežbu" aria-label="Obriši vežbu" data-act="delete" data-id="${ex.id}">${ic('del', 's16')}</button>
+      </div></td></tr>`;
+  }).join('');
+  const exs = EXAMPLES.map(E => { const e = E.make({}); const c = e.result.mode === 'slope' ? `${prettySym(e.result.slopeSym)} = ${prettyAst(getAst(e.result.slopeFormula).ast, {})}` : (() => { const col = e.columns.find(c => c.sym === e.result.col); return `${colLabel(col)} = ${prettyAst(getAst(col.formula).ast, labelMap(e))}`; })();
+    return `<div class="pad16 stack g4">
+      <div class="row between g8"><span class="t-sm">${esc(e.title.replace(/ \(.*\)$/, ''))}</span><span class="b-sm muted">${E.area}</span></div>
+      <p class="m-sm muted" style="margin:0">${esc(c)}</p>
+      <div style="padding-top:4px"><button class="link" data-act="example" data-key="${E.key}">${ic('copy', 's14')} Kopiraj i prilagodi</button></div>
+    </div>`; }).join('');
+  return `
+  <header class="topbar"><div class="wrap">
+    <div class="brand"><div class="logo">${ic('science')}</div>
+      <div class="row g12" style="align-items:baseline"><h1 class="h-md">FizikaLab</h1><span class="b-sm muted">Obrada laboratorijskih merenja</span></div></div>
+    <div class="row g12">
+      <span class="saved b-sm muted"><span class="dot"></span>Sačuvano lokalno · radi bez interneta</span>
+      <button class="btn sec lg" data-act="openfile">${ic('folder')} Otvori fajl</button>
+      <button class="btn pri lg" data-act="new">${ic('add')} Nova vežba</button>
+    </div>
+  </div></header>
+  <main class="wrap" style="padding-top:24px;padding-bottom:32px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:start">
+    <section class="stack g12" style="grid-column:span 8">
+      <div class="row between g12" style="align-items:baseline">
+        <div><h2 class="h-lg">Moje vežbe</h2><p class="b-sm muted" style="margin:0">Sačuvane vežbe u pregledaču. Za prenos na drugi uređaj koristi „Sačuvaj kao fajl“.</p></div>
+        <span class="m-sm muted">${list.length} ${list.length === 1 ? 'vežba' : list.length > 1 && list.length < 5 ? 'vežbe' : 'vežbi'}</span>
+      </div>
+      <div class="panel" style="overflow:hidden">
+        ${list.length ? `<table class="list"><thead><tr><th>Naziv vežbe</th><th>Formula</th><th>Izmena</th><th>Ocena</th><th>Akcije</th></tr></thead><tbody>${rowsH}</tbody></table>`
+          : `<div class="empty"><div class="t-md" style="color:var(--on-surface)">Još nema vežbi</div><p class="b-md">Napravi novu vežbu ili kopiraj jedan od primera desno.</p><button class="btn pri" data-act="new">${ic('add', 's16')} Nova vežba</button></div>`}
+      </div>
+      <div class="note b-sm muted row g8">${ic('info', 's16')}<span>Tok rada: <b>Detalji</b> → <b>Tabela</b> (merenja i formule) → <b>Grafik</b> (milimetarski papir) → <b>Rezultat</b> → <b>PDF</b> (A4 izveštaj spreman za štampu).</span></div>
+    </section>
+    <aside class="stack g12" style="grid-column:span 4">
+      <div><h2 class="h-lg">Primeri</h2><p class="b-sm muted" style="margin:0">Kopiraj gotovu vežbu 2, 3 ili 4 i prilagodi je svojim merenjima.</p></div>
+      <div class="panel divy">${exs}</div>
+    </aside>
+  </main>`;
+}
+
+const TABS = [['detalji', 'Detalji', 'doc'], ['tabela', 'Tabela', 'table'], ['grafik', 'Grafik', 'chart'], ['rezultat', 'Rezultat', 'calc'], ['pdf', 'PDF', 'pdf']];
+function shell(v) {
+  const body = {detalji: viewDetails, tabela: viewTable, grafik: viewGraph, rezultat: viewResult, pdf: viewPdf}[v]();
+  return `
+  <header class="topbar"><div class="wrap">
+    <div class="row g12" style="padding:8px 0;min-width:0">
+      <button class="btn icon" aria-label="Nazad na početni ekran" title="Nazad na početni ekran" data-act="home">${ic('back')}</button>
+      <div style="min-width:0">
+        <div class="row g8" style="align-items:baseline"><h1 class="h-md" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px">${esc(cur.title)}</h1><span class="b-sm muted">· Sačuvano</span></div>
+        <p class="b-sm muted" style="margin:0">${esc(cur.student || 'Unesi ime u Detaljima')}${cur.student ? ` (${esc(cyrName(cur))})` : ''}${cur.group ? ' · Grupa ' + esc(cur.group) : ''} · ${fmtDate(cur.date)}</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Faze vežbe">
+      ${TABS.map(([k, l, i]) => `<button class="tab ${v === k ? 'on' : ''}" data-act="tab" data-tab="${k}" ${v === k ? 'aria-current="page"' : ''}>${ic(i, 's16')}<span class="tl">${l}</span></button>`).join('')}
+    </nav>
+    <div class="row g8" style="padding:8px 0">
+      <button class="btn icon" aria-label="Opozovi poslednju izmenu" title="Opozovi (Ctrl+Z)" data-act="undo" ${undoStack.length ? '' : 'disabled'}>${ic('undo')}</button>
+      <button class="btn sec" data-act="savefile">${ic('download', 's16')} Sačuvaj kao fajl</button>
+    </div>
+  </div></header>
+  ${body}`;
+}
+const cyrName = ex => ex.studentCyr || lat2cyr(ex.student || '');
+
+// ---------- Detalji ----------
+function viewDetails() {
+  const f = (k, label, ph = '', extra = '') => `<div><label class="lab" for="f-${k}">${label}</label><input class="field" id="f-${k}" data-k="f-${k}" data-f="${k}" value="${esc(cur[k])}" placeholder="${esc(ph)}" ${extra}></div>`;
+  const t = (k, label, ph = '', rows = 3) => `<div><label class="lab" for="f-${k}">${label}</label><textarea class="field" rows="${rows}" id="f-${k}" data-k="f-${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(cur[k])}</textarea></div>`;
+  return `<main class="page"><div class="split">
+    <section class="pad stack g16" style="grid-column:span 7;background:var(--lowest);border-right:1px solid var(--outline-variant)">
+      <div><h2 class="h-md">Podaci o vežbi</h2><p class="b-sm muted" style="margin:0">Ovi podaci idu u zaglavlje i uvod PDF izveštaja.</p></div>
+      ${f('title', 'Naziv vežbe', 'npr. Vežba 2: Difrakciona rešetka')}
+      <div class="grid3">
+        ${f('student', 'Ime i prezime (latinica)', 'npr. Jelena Nikolić')}
+        ${f('group', 'Grupa', 'npr. III-2')}
+        <div><label class="lab" for="f-date">Datum</label><input type="date" class="field" id="f-date" data-k="f-date" data-f="date" value="${esc(cur.date)}"></div>
+      </div>
+      <div><label class="lab" for="f-studentCyr">Ime na ćirilici (za zaglavlje PDF-a)</label>
+        <input class="field" id="f-studentCyr" data-k="f-studentCyr" data-f="studentCyr" value="${esc(cur.studentCyr)}" placeholder="${esc(lat2cyr(cur.student || '') || 'Automatski iz latinice')}">
+        <p class="b-sm muted" style="margin:4px 0 0">Ostavi prazno za automatsku transliteraciju: <b>${esc(lat2cyr(cur.student || '') || '—')}</b></p></div>
+      ${t('task', 'Zadatak', 'Šta se određuje u vežbi?', 2)}
+      ${t('equipment', 'Pribor', 'Spisak pribora', 2)}
+      ${t('theory', 'Teorijski uvod', 'Kratko objašnjenje i izvođenje formule', 4)}
+      ${t('conclusion', 'Zaključak (opciono)', 'Ako ostane prazno, u PDF-u će biti prazne linije za rukopis', 3)}
+    </section>
+    <aside class="stack divy" style="grid-column:span 5;background:var(--low)">
+      <div class="pad stack g12">
+        <h3 class="t-md">Podešavanja računa</h3>
+        <div><span class="lab">Uglovi u funkcijama sin, cos, tan</span>
+          <div class="seg" style="grid-template-columns:1fr 1fr">
+            <button class="${cur.angleUnit === 'deg' ? 'on' : ''}" data-act="angle" data-v="deg">Stepeni (°)</button>
+            <button class="${cur.angleUnit === 'rad' ? 'on' : ''}" data-act="angle" data-v="rad">Radijani (rad)</button></div></div>
+        <div><span class="lab">Zaokruživanje greške (majoriranje)</span>
+          <div class="seg" style="grid-template-columns:1fr 1fr">
+            <button class="${!cur.twoDigits ? 'on' : ''}" data-act="twodig" data-v="0">Uvek 1 cifra</button>
+            <button class="${cur.twoDigits ? 'on' : ''}" data-act="twodig" data-v="1">2 cifre kad počinje sa 1</button></div>
+          <p class="b-sm muted" style="margin:6px 0 0">Greška se zaokružuje <b>naviše</b>, a vrednost na isto decimalno mesto. Npr. Δλ = 11,98 → 12 nm, λ = 589,67 → 590 nm.</p></div>
+      </div>
+      <div class="pad stack g8">
+        <h3 class="t-md">Kako se računa greška</h3>
+        <p class="b-sm muted" style="margin:0">Za svaku izračunatu kolonu koristi se metod maksimalne greške:</p>
+        <div class="calcbox">Δf = |∂f/∂x₁|·Δx₁ + |∂f/∂x₂|·Δx₂ + …</div>
+        <p class="b-sm muted" style="margin:0">Za formule oblika proizvoda i količnika (npr. λ = d·z/(n·L)) to je zbir relativnih grešaka: Δλ/λ = Δd/d + Δz/z + ΔL/L. Ocena: do 5% <b class="c-success">precizno</b>, do 10% <b class="c-warning">prihvatljivo</b>, preko 10% <b class="c-error">ponoviti</b>.</p>
+      </div>
+      <div class="pad row g8"><button class="btn pri lg" data-act="tab" data-tab="tabela">${ic('table', 's16')} Dalje: Tabela</button></div>
+    </aside>
+  </div></main>`;
+}
+
+// ---------- Tabela ----------
+function viewTable() {
+  const cols = cur.columns;
+  if (!cols.find(c => c.sym === ui.selCol)) ui.selCol = cols[0] && cols[0].sym;
+  const sel = cols.find(c => c.sym === ui.selCol);
+  const lm = labelMap(cur);
+  const sep = cur.errDisplay === 'separate';
+
+  // Traka sa konstantama i formulom
+  const consts = cur.constants.map((k, i) => `<button class="chip" data-act="editconst" data-i="${i}" title="Izmeni konstantu">${esc(prettySym(k.sym))} = ${fmtPair(k.val, k.err)}${k.unit ? ' ' + esc(k.unit) : ''} ${ic('edit', 's14')}</button>`).join('');
+  let editor = '';
+  if (sel && sel.type === 'calc') {
+    const A = getAst(sel.formula || '');
+    const err = C.colErr[sel.sym];
+    let prev = '', errF = '';
+    if (!err) {
+      prev = previewHTML(A.ast, lm);
+      errF = errorFormulaText(A.ast, sel.sym, lm, C);
+    }
+    editor = `
+      <div class="row g8" style="grid-column:span 7">
+        <span class="fx">fx</span>
+        <span class="m-md" style="white-space:nowrap">${esc(colLabel(sel))} =</span>
+        <input class="field mono grow" id="formula-input" data-k="formula" data-act-input="formula" value="${esc(sel.formula)}" aria-label="Formula za kolonu ${esc(colLabel(sel))}" spellcheck="false" style="${err ? 'border-color:var(--error);box-shadow:0 0 0 1px var(--error)' : ''}">
+        <div class="preview m-sm" style="${err ? 'background:var(--error-container);color:var(--on-error-container);border-color:var(--error)' : ''}">${err ? ic('err', 's16') + ' <span class="l-sm">' + esc(err) + '</span>' : esc(colLabel(sel)) + ' = ' + prev}</div>
+      </div>
+      <div class="row between g8" style="grid-column:span 5;background:var(--lowest);border:1px solid var(--outline-variant);border-radius:4px;padding:4px 12px;min-height:32px">
+        <div class="row g4 m-sm" style="min-width:0;overflow:hidden"><span class="b-sm muted">Greška:</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(errF)}">${esc(errF || '—')}</span></div>
+        <button class="link" data-act="colsettings">Kolona…</button>
+      </div>`;
+  } else if (sel) {
+    editor = `
+      <div class="row g8" style="grid-column:span 7">
+        <span class="fx">x</span>
+        <span class="b-md">Ulazna kolona <b class="m-md">${esc(colLabel(sel))}</b>${sel.unit ? ` (${esc(sel.unit)})` : ''} — merene vrednosti se unose u bela polja.</span>
+      </div>
+      <div class="row between g8" style="grid-column:span 5;background:var(--lowest);border:1px solid var(--outline-variant);border-radius:4px;padding:2px 4px 2px 12px">
+        <label class="row g8 b-sm muted" style="white-space:nowrap">Podrazumevana greška Δ${esc(colLabel(sel))} =
+          <input class="field mono" style="width:110px;padding:3px 8px" data-k="colerr" data-act-change="colerr" value="${esc(fmtRaw(sel.err) || '0')}"> ${esc(sel.unit)}</label>
+        <button class="link" data-act="colsettings" style="padding-right:8px">Kolona…</button>
+      </div>`;
+  }
+  const idx = cols.indexOf(sel);
+  const insertable = sel && sel.type === 'calc' ? cols.slice(0, idx) : [];
+  const chips = `
+    <span class="b-sm muted" style="margin-right:4px">Umetni:</span>
+    ${insertable.map(c => `<button class="chip col" data-act="ins" data-t="${esc(c.sym)}" title="Kolona ${esc(c.sym)}">${esc(colLabel(c))}</button>`).join('')}
+    ${cur.constants.map(k => `<button class="chip const" data-act="ins" data-t="${esc(k.sym)}">${esc(prettySym(k.sym))} (konst.)</button>`).join('')}
+    <span class="muted" style="margin:0 4px">|</span>
+    ${[['a/b', '/'], ['·', '*'], ['√', 'sqrt('], ['x²', '^2'], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['π', 'pi'], ['10ⁿ', '*1e']].map(([l, t]) => `<button class="chip fn" data-act="ins" data-t="${esc(t)}">${l}</button>`).join('')}`;
+
+  // Tabela
+  const head = cols.map(c => {
+    const unit = c.unit ? ` (${esc(c.unit)})` : '';
+    const sub = c.type === 'calc' ? 'Izračunato' : (c.err ? `Δ${esc(colLabel(c))} = ${fmtRaw(c.err)}${c.unit ? ' ' + esc(c.unit) : ''}` : 'bez greške');
+    const lbl = esc(colLabel(c));
+    const one = `<th scope="col" class="${c.type === 'calc' ? 'calc' : ''} ${c.sym === ui.selCol ? 'sel' : ''}" data-act="selcol" data-sym="${esc(c.sym)}" ${sep && c.type === 'input' ? 'colspan="2"' : ''}>
+      <div class="hd"><span class="l-sm">${sep || c.type === 'calc' && false ? lbl : lbl + (c.err || c.type === 'calc' ? ' ± Δ' + lbl : '')}${unit}</span><span class="b-sm muted">${sub}</span></div></th>`;
+    return one;
+  }).join('');
+  const body = cur.rows.map((row, ri) => {
+    const rc = C.rows[ri];
+    const cells = cols.map(c => {
+      const cc = rc.cells[c.sym] || {};
+      if (c.type === 'input') {
+        const cell = row.v[c.sym] || {};
+        const bad = cell.bad != null;
+        if (sep) {
+          const vs = bad ? cell.bad : fmtRaw(cell.v);
+          return `<td class="inp ${bad ? 'bad' : ''}"><input data-k="c-${ri}-${esc(c.sym)}" data-cell="${ri}" data-sym="${esc(c.sym)}" data-part="v" value="${esc(vs)}" aria-label="${esc(c.sym)}, red ${ri + 1}"></td>
+                  <td class="inp e"><input data-k="c-${ri}-${esc(c.sym)}-e" data-cell="${ri}" data-sym="${esc(c.sym)}" data-part="e" value="${esc(cell.e != null ? fmtRaw(cell.e) : '')}" placeholder="${c.err ? '± ' + fmtRaw(c.err) : '± 0'}" aria-label="Greška ${esc(c.sym)}, red ${ri + 1}"></td>`;
+        }
+        const vs = bad ? cell.bad : (cell.v == null ? '' : fmtPair(cell.v, cell.e != null ? cell.e : c.err));
+        return `<td class="inp ${bad ? 'bad' : ''}"><input data-k="c-${ri}-${esc(c.sym)}" data-cell="${ri}" data-sym="${esc(c.sym)}" data-part="pm" value="${esc(vs)}" aria-label="${esc(c.sym)}, red ${ri + 1}"></td>`;
+      }
+      const isSel = ui.selCell && ui.selCell.r === ri && ui.selCell.sym === c.sym;
+      if (cc.err) return `<td class="calc bad msg" data-act="selcell" data-r="${ri}" data-sym="${esc(c.sym)}"><span class="row g4">${ic('err', 's16')}<span>${esc(cc.err)}${cc.err === 'Deljenje nulom' ? ` u redu ${ri + 1}` : ''}</span></span></td>`;
+      if (cc.empty) return `<td class="calc muted" data-act="selcell" data-r="${ri}" data-sym="${esc(c.sym)}">—</td>`;
+      const r = roundPM(cc.v, cc.e, cur.twoDigits);
+      return `<td class="calc ${isSel ? 'sel' : ''}" data-act="selcell" data-r="${ri}" data-sym="${esc(c.sym)}" title="Klikni za prikaz zaokruživanja">${isSel ? `<span class="c-primary" style="font-weight:700;text-decoration:underline dotted">${r.text}</span>` : r.text}</td>`;
+    }).join('');
+    return `<tr class="${row.inc ? '' : 'off'}"><td class="idx">${ri + 1}</td>${cells}
+      <td class="ctl"><input type="checkbox" ${row.inc ? 'checked' : ''} data-act-change="inc" data-r="${ri}" aria-label="Uključi red ${ri + 1}"></td>
+      <td class="del"><button class="xbtn" data-act="delrow" data-r="${ri}" title="Obriši red ${ri + 1}" aria-label="Obriši red ${ri + 1}">${ic('x', 's14')}</button></td></tr>`;
+  }).join('');
+
+  // Zaokruživanje — izabrana ćelija
+  let sc = ui.selCell && C.rows[ui.selCell.r] && C.rows[ui.selCell.r].cells[ui.selCell.sym];
+  let scInfo = ui.selCell;
+  if (!sc || sc.v == null) {
+    const calc = cols.find(c => c.sym === (cur.result.col)) || cols.find(c => c.type === 'calc');
+    const ri = calc ? C.rows.findIndex(r => r.inc && r.cells[calc.sym] && r.cells[calc.sym].v != null) : -1;
+    if (ri >= 0) { sc = C.rows[ri].cells[calc.sym]; scInfo = {r: ri, sym: calc.sym}; } else sc = null;
+  }
+  let roundBar = '<span class="b-sm muted">Unesi merenja da bi se prikazalo zaokruživanje.</span>';
+  if (sc && sc.v != null) {
+    const r = roundPM(sc.v, sc.e, cur.twoDigits);
+    const u = unitOf(cur, scInfo.sym), L = lm[scInfo.sym];
+    roundBar = `<div class="m-sm muted"><b class="b-sm" style="color:var(--on-surface);font-weight:700">Zaokruživanje (red ${scInfo.r + 1}, ${esc(L)}):</b>
+      ${fmtSig(sc.v, 6)} → <b class="c-primary">${r.txtV}${r.n ? '·10' + sup(r.n) : ''} ${esc(u)}</b> · Δ${esc(L)} = ${fmtSig(sc.e, 5)} → <b class="c-primary">${r.txtE}${r.n ? '·10' + sup(r.n) : ''} ${esc(u)}</b> · δ = ${fmtPct(r.e / Math.abs(r.v))}</div>`;
+  }
+
+  return `
+  <section class="fbar"><div class="wrap">
+    <div class="r1">
+      <div class="row wrapx g8"><span class="l-sm muted">Konstante:</span>${consts || '<span class="b-sm muted">nema</span>'}<button class="link" data-act="addconst">+ Dodaj konstantu</button></div>
+      <div class="row g12 b-sm"><span class="muted">Prikaz greške:</span>
+        <label class="check"><input type="radio" name="errdisp" data-act-change="errdisp" value="together" ${!sep ? 'checked' : ''}><span class="l-sm">x ± Δx zajedno</span></label>
+        <label class="check"><input type="radio" name="errdisp" data-act-change="errdisp" value="separate" ${sep ? 'checked' : ''}><span class="l-sm">Odvojene kolone</span></label></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:center">${editor || '<span class="b-sm muted" style="grid-column:span 12">Dodaj kolonu da bi počeo.</span>'}</div>
+    <div class="row wrapx between g8">
+      <div class="row wrapx g4">${sel && sel.type === 'calc' ? chips : '<span class="b-sm muted">Klikni na zaglavlje kolone da je izabereš. Siva kolona ima formulu.</span>'}</div>
+      <div class="row g12 b-sm muted"><span>Uglovi: <b style="color:var(--on-surface)">${cur.angleUnit === 'deg' ? 'stepeni (°)' : 'rad'}</b></span><button class="link" data-act="tab" data-tab="detalji">promeni</button></div>
+    </div>
+  </div></section>
+  <main class="wrap stack g12" style="padding-top:16px;padding-bottom:32px">
+    <div class="row wrapx between g12">
+      <div class="legend b-sm muted">
+        <span><span class="sw" style="background:var(--lowest)"></span>Bela: unos</span>
+        <span><span class="sw" style="background:var(--container)"></span>Siva: izračunato</span>
+        <span><span class="sw" style="background:var(--error-container);border-color:var(--error)"></span>Crvena: proveriti</span>
+        <span class="muted">· Unos: <span class="m-sm">59 ± 1</span> ili samo <span class="m-sm">59</span> (koristi Δ kolone) · Enter = red niže</span>
+      </div>
+      <div class="row g8">
+        <button class="btn" data-act="paste">${ic('paste', 's16')} Nalepi iz Excela</button>
+        <button class="btn" data-act="addcol">${ic('column', 's16')} + Nova kolona</button>
+        <button class="btn pri" data-act="addrow">${ic('add', 's16')} Dodaj red</button>
+      </div>
+    </div>
+    <div class="panel" style="overflow-x:auto;border-radius:4px">
+      <table class="sheet"><thead><tr><th class="l-sm muted" style="text-align:center;cursor:default;width:44px">#</th>${head}<th class="calc l-sm muted" style="text-align:center;cursor:default">Uključi</th><th class="calc" style="cursor:default"></th></tr></thead>
+      <tbody>${body || ''}</tbody></table>
+      ${cur.rows.length ? '' : '<div class="empty">Tabela je prazna — klikni „Dodaj red“ ili „Nalepi iz Excela“.</div>'}
+    </div>
+    <div class="panel row wrapx between g12" style="padding:8px 16px;border-radius:4px">
+      ${roundBar}
+      <div class="row g12 b-sm"><span class="muted">Kada greška počinje sa 1:</span>
+        <label class="check"><input type="radio" name="maj" data-act-change="twodig" value="0" ${!cur.twoDigits ? 'checked' : ''}><span>1 cifra</span></label>
+        <label class="check"><input type="radio" name="maj" data-act-change="twodig" value="1" ${cur.twoDigits ? 'checked' : ''}><span class="${cur.twoDigits ? 't-sm' : ''}">2 cifre</span></label></div>
+    </div>
+  </main>`;
+}
+function previewHTML(ast, lm) {
+  if (ast && ast.t === 'bin' && ast.op === '/') return `<span class="frac"><span>${esc(prettyAst(ast.a, lm))}</span><span>${esc(prettyAst(ast.b, lm))}</span></span>`;
+  if (ast && ast.t === 'bin' && ast.op === '*' && ast.a.t === 'bin' && ast.a.op === '/') return `<span class="frac"><span>${esc(prettyAst(ast.a.a, lm))}</span><span>${esc(prettyAst(ast.a.b, lm))}</span></span> · ${esc(prettyAst(ast.b, lm, null))}`;
+  return esc(prettyAst(ast, lm));
+}
+// Simbolička formula greške za prikaz
+function errorFormulaText(ast, sym, lm, CC, symLabel) {
+  if (!ast) return '';
+  const L = symLabel || lm[sym] || prettySym(sym);
+  const errVars = [...varsOf(ast)].filter(v => hasErr(v, CC));
+  if (!errVars.length) return `Δ${L} = 0 (ulazi su bez greške)`;
+  const m = monomial(ast);
+  if (m) {
+    const terms = errVars.filter(v => m.p[v]).map(v => { const p = Math.abs(m.p[v]); const n = lm[v] || prettySym(v); return (p === 1 ? '' : fmtSig(p, 3) + '·') + `Δ${n}/${n}`; });
+    return `Δ${L} = (${terms.join(' + ')}) · ${L}`;
+  }
+  return `Δ${L} = ` + errVars.map(v => `|∂${L}/∂${lm[v] || prettySym(v)}|·Δ${lm[v] || prettySym(v)}`).join(' + ');
+}
+function hasErr(v, CC) {
+  if (CC.ce[v] > 0) return true;
+  const col = cur && cur.columns.find(c => c.sym === v);
+  if (!col) return false;
+  if (col.type === 'input') return col.err > 0 || cur.rows.some(r => r.v[v] && r.v[v].e > 0);
+  return CC.rows.some(r => r.cells[v] && r.cells[v].e > 0);
+}
+
+// ---------- Grafik ----------
+function viewGraph() {
+  const g = C.graph, lm = labelMap(cur);
+  const opts = cur.columns.map(c => c.sym);
+  const sel = (id, val) => `<select class="field" id="${id}" data-k="${id}" data-act-change="${id}">${opts.map(s => `<option value="${esc(s)}" ${s === val ? 'selected' : ''}>${esc(lm[s])}${unitOf(cur, s) ? ' (' + esc(unitOf(cur, s)) + ')' : ''}</option>`).join('')}</select>`;
+  const xL = lm[cur.graph.x] || '?', yL = lm[cur.graph.y] || '?';
+  const xu = unitOf(cur, cur.graph.x), yu = unitOf(cur, cur.graph.y);
+  let inspector = '';
+  if (g.ok) {
+    const decX = decFor(g.paper.X.unit / 10), decY = decFor(g.paper.Y.unit / 10);
+    const kr = roundPM(g.k, g.dk, cur.twoDigits), br = roundPM(g.b, g.db, cur.twoDigits);
+    const rel = kr.ok && kr.v ? kr.e / Math.abs(kr.v) : NaN;
+    const rt = rating(rel);
+    const main = g.rk.ry >= g.rk.rx ? `greška ose y (Δ${yL} ≈ ${fmtSig(g.dY, 2)} ${yu})` : `greška ose x (Δ${xL} ≈ ${fmtSig(g.dX, 2)} ${xu})`;
+    const nOut = g.pts.filter(p => p.out).length;
+    inspector = `
+      ${rt.tone === 'err' ? `<div class="alert err"><div class="row g8">${ic('warn')}<h3 class="t-sm">Nagib je neprecizan (δk = ${fmtPct(rel)})</h3></div><p class="b-sm" style="margin:0">Relativna greška je iznad 10%. Glavni uzrok je ${esc(main)}. Udalji tačke A i B ili proširi opseg merenja.</p></div>`
+        : rt.tone === 'warn' ? `<div class="alert warn"><div class="row g8">${ic('warn')}<h3 class="t-sm">Prihvatljiva greška nagiba (δk = ${fmtPct(rel)})</h3></div><p class="b-sm" style="margin:0">Glavni uzrok je ${esc(main)}.</p></div>`
+        : `<div class="alert ok"><div class="row g8">${ic('ok')}<h3 class="t-sm">Nagib je precizan (δk = ${fmtPct(rel)})</h3></div></div>`}
+      ${nOut ? `<div class="alert err" style="padding:12px 16px"><p class="b-sm" style="margin:0"><b>${nOut} ${nOut === 1 ? 'tačka' : 'tačke'} van prave</b> (crveno): interval greške ne dodiruje pravu. Proveri merenje ili isključi red u tabeli.</p></div>` : ''}
+      <div class="pad16 stack g12">
+        <div class="row between"><h3 class="t-md">Račun nagiba sa grafika</h3><span class="l-sm c-secondary">${g.manual ? 'Ručno · ' : ''}Tačke A i B</span></div>
+        <div class="calcbox" style="background:var(--lowest);border:1px solid var(--outline-variant)">
+          <div>A(${fmtNum(g.A.x, decX)}; ${fmtNum(g.A.y, decY)}) i B(${fmtNum(g.B.x, decX)}; ${fmtNum(g.B.y, decY)})</div>
+          <div>k = (${fmtNum(g.B.y, decY)} − ${fmtNum(g.A.y, decY)}) / (${fmtNum(g.B.x, decX)} − ${fmtNum(g.A.x, decX)}) = ${fmtSig(g.k, 4)}</div>
+          <div>Δk = (Δ${esc(yL)}/|y<sub>B</sub>−y<sub>A</sub>| + Δ${esc(xL)}/|x<sub>B</sub>−x<sub>A</sub>|)·k</div>
+          <div>&nbsp;&nbsp;&nbsp;= (${fmtSig(g.dY, 2)}/${fmtSig(Math.abs(g.B.y - g.A.y), 3)} + ${fmtSig(g.dX, 2)}/${fmtSig(Math.abs(g.B.x - g.A.x), 3)})·${fmtSig(Math.abs(g.k), 4)} = ${fmtSig(g.dk, 3)}</div>
+        </div>
+        <div class="stack g4">
+          <div class="kv"><span class="l-sm muted">Nagib k:</span><span class="m-md c-primary" style="font-weight:700">${kr.e > 0 ? '(' + kr.text + ')' : kr.text} ${esc(slopeUnit(yu, xu))}</span></div>
+          <div class="kv"><span class="l-sm muted">Odsečak b:</span><span class="m-md">${br.e > 0 ? '(' + br.text + ')' : br.text} ${esc(yu)}</span></div>
+          <div class="kv"><span class="l-sm muted">Prava (najmanji kvadrati):</span><span class="m-sm muted">k = ${fmtSig(g.fit.k, 4)}</span></div>
+        </div>
+        ${cur.result.mode !== 'slope' ? `<button class="link" data-act="useslope">Koristi nagib za konačan rezultat →</button>` : `<span class="b-sm muted">Konačan rezultat se računa iz nagiba (tab Rezultat).</span>`}
+      </div>`;
+  } else {
+    inspector = `<div class="pad16"><div class="alert warn" style="border-radius:4px"><p class="b-sm" style="margin:0">${esc(g.why || 'Za grafik su potrebne bar dve uključene tačke sa vrednostima na obe ose.')}</p></div></div>`;
+  }
+  const helper = g.ok ? handHelper(g, xL, yL, xu, yu) : '';
+  return `<main class="page"><div class="split" style="background:var(--lowest)">
+    <section class="pad stack g12" style="grid-column:span 8;border-right:1px solid var(--outline-variant)">
+      <div class="row wrapx between g8">
+        <div><h2 class="h-md">Zavisnost ${esc(yL)} od ${esc(xL)}</h2>
+          <p class="b-sm muted" style="margin:0">Prevuci tačke A i B da ručno pomeriš pravu ili koristi automatsku pravu · A i B su uvek na pravoj</p></div>
+        <div class="row g4">
+          <button class="btn" data-act="autoline" ${g.manual ? '' : 'disabled'}>${ic('wand', 's16')} Automatska prava</button>
+          <button class="btn sec" data-act="saveimg" ${g.ok ? '' : 'disabled'}>${ic('image', 's16')} Sačuvaj sliku</button>
+        </div>
+      </div>
+      <div class="graphbox" id="graphbox">${g.ok ? graphSVG(g, 'screen') : '<div class="empty">Nema dovoljno podataka za grafik.</div>'}</div>
+      ${helper}
+    </section>
+    <aside class="stack divy" style="grid-column:span 4;background:var(--low)">
+      <div id="inspector" class="stack divy">${inspector}</div>
+      <div class="pad16 stack g12">
+        <h3 class="t-md">Podešavanje osa</h3>
+        <div class="grid2"><div><label class="lab" for="gx">X-osa</label>${sel('gx', cur.graph.x)}</div><div><label class="lab" for="gy">Y-osa</label>${sel('gy', cur.graph.y)}</div></div>
+        <label class="check"><input type="checkbox" data-act-change="fromzero" ${cur.graph.fromZero ? 'checked' : ''}><span class="b-md">Početak osa od nule</span></label>
+        ${g.ok ? `<p class="b-sm muted" style="margin:0">Razmera za milimetarski papir (A4): <span class="m-sm">x: 1 cm = ${fmtSig(g.paper.X.unit, 3)}${xu ? ' ' + esc(xu) : ''}</span>; <span class="m-sm">y: 1 cm = ${fmtSig(g.paper.Y.unit, 3)} ${esc(yu)}</span></p>` : ''}
+      </div>
+    </aside>
+  </div></main>`;
+}
+function slopeUnit(yu, xu) { if (!yu && !xu) return ''; if (!xu) return yu; if (yu === xu) return ''; return `${yu || '1'}/${xu}`; }
+function decFor(step) { return Math.max(0, Math.min(8, -Math.floor(Math.log10(step) + 1e-9))); }
+function handHelper(g, xL, yL, xu, yu) {
+  const P = g.paper;
+  const items = g.pts.map((p, j) => {
+    const cx = (p.x - P.X.start) / P.X.unit, cy = (p.y - P.Y.start) / P.Y.unit;
+    const ey = p.ey / P.Y.unit * 10;
+    return `<span style="white-space:nowrap">T${j + 1}: <b>${fmtNum(cx, 1)} cm</b> desno, <b>${fmtNum(cy, 1)} cm</b> gore${ey >= 0.5 ? ` (±${fmtNum(ey, 1)} mm)` : ''}</span>`;
+  });
+  return `<div class="note b-sm muted stack g4">
+    <div><b style="color:var(--on-surface)">Za ručno crtanje na milimetarskom papiru:</b> početak u (${fmtSig(P.X.start, 3)}; ${fmtSig(P.Y.start, 3)}), x: 1 cm = ${fmtSig(P.X.unit, 3)} ${esc(xu)}, y: 1 cm = ${fmtSig(P.Y.unit, 3)} ${esc(yu)}</div>
+    <div class="row wrapx" style="gap:4px 16px">${items.join('')}</div>
+  </div>`;
+}
+
+// SVG milimetarskog grafika (jedinice = mm). kind: 'screen' (24×14 cm) | 'paper' (16×21 cm)
+function graphSVG(g, kind) {
+  const S = kind === 'paper' ? g.paper : g.screen;
+  const W = S.X.cm * 10, H = S.Y.cm * 10;
+  const Lm = kind === 'paper' ? 16 : 17, Tm = 6, Rm = 6, Bm = 14;
+  const VW = Lm + W + Rm, VH = Tm + H + Bm;
+  const X = x => Lm + (x - S.X.start) / S.X.unit * 10;
+  const Y = y => Tm + H - (y - S.Y.start) / S.Y.unit * 10;
+  const lm = labelMap(cur);
+  const xL = lm[cur.graph.x], yL = lm[cur.graph.y], xu = unitOf(cur, cur.graph.x), yu = unitOf(cur, cur.graph.y);
+  const fs = kind === 'paper' ? 3 : 3.4;
+  const decX = decFor(S.X.unit * 2), decY = decFor(S.Y.unit * 2);
+  // mreža
+  let grid = '';
+  for (let i = 0; i <= W; i++) { const w = i % 10 === 0 ? 0.28 : i % 5 === 0 ? 0.16 : 0.07; const c = i % 10 === 0 ? '#9FB0BA' : i % 5 === 0 ? '#BFC8CC' : '#D5DEE6'; grid += `<line x1="${Lm + i}" y1="${Tm}" x2="${Lm + i}" y2="${Tm + H}" stroke="${c}" stroke-width="${w}"/>`; }
+  for (let i = 0; i <= H; i++) { const w = i % 10 === 0 ? 0.28 : i % 5 === 0 ? 0.16 : 0.07; const c = i % 10 === 0 ? '#9FB0BA' : i % 5 === 0 ? '#BFC8CC' : '#D5DEE6'; grid += `<line x1="${Lm}" y1="${Tm + H - i}" x2="${Lm + W}" y2="${Tm + H - i}" stroke="${c}" stroke-width="${w}"/>`; }
+  // oznake osa (svaka 2 cm)
+  let ticks = '';
+  for (let c = 0; c <= S.X.cm; c += 2) ticks += `<text x="${Lm + c * 10}" y="${Tm + H + 5}" font-size="${fs}" text-anchor="middle" fill="#40484B" font-family="Source Code Pro, monospace">${fmtNum(S.X.start + c * S.X.unit, decX)}</text>`;
+  for (let c = 0; c <= S.Y.cm; c += 2) ticks += `<text x="${Lm - 1.5}" y="${Tm + H - c * 10 + fs * 0.35}" font-size="${fs}" text-anchor="end" fill="#40484B" font-family="Source Code Pro, monospace">${fmtNum(S.Y.start + c * S.Y.unit, decY)}</text>`;
+  const axX = S.Y.start <= 0 && S.Y.start + S.Y.cm * S.Y.unit >= 0 ? Y(0) : Tm + H;
+  const axY = S.X.start <= 0 && S.X.start + S.X.cm * S.X.unit >= 0 ? X(0) : Lm;
+  const axes = `<line x1="${Lm}" y1="${axX}" x2="${Lm + W + 3}" y2="${axX}" stroke="#0B1C30" stroke-width="0.45"/><path d="M${Lm + W + 4} ${axX} l-2.2 -1 v2z" fill="#0B1C30"/>
+    <line x1="${axY}" y1="${Tm + H}" x2="${axY}" y2="${Tm - 3}" stroke="#0B1C30" stroke-width="0.45"/><path d="M${axY} ${Tm - 4} l-1 2.2 h2z" fill="#0B1C30"/>
+    <text x="${Lm + W}" y="${Tm + H + 10.5}" font-size="${fs + 0.6}" font-weight="700" text-anchor="end" fill="#0B1C30" font-family="PT Sans, sans-serif">${esc(xL)}${xu ? ` (${esc(xu)})` : ''}</text>
+    <text x="${Lm + 2}" y="${Tm + 1}" font-size="${fs + 0.6}" font-weight="700" fill="#0B1C30" font-family="PT Sans, sans-serif" dominant-baseline="hanging">${esc(yL)}${yu ? ` (${esc(yu)})` : ''}</text>`;
+  // prava kroz A i B, odsečena na oblast
+  const xa = S.X.start, xb = S.X.start + S.X.cm * S.X.unit;
+  const ya = S.Y.start, yb = S.Y.start + S.Y.cm * S.Y.unit;
+  const segs = [];
+  const yAt = x => g.k * x + g.b, xAt = y => (y - g.b) / g.k;
+  [[xa, yAt(xa)], [xb, yAt(xb)]].forEach(p => { if (p[1] >= ya - 1e-12 && p[1] <= yb + 1e-12) segs.push(p); });
+  if (g.k !== 0) [[xAt(ya), ya], [xAt(yb), yb]].forEach(p => { if (p[0] >= xa - 1e-12 && p[0] <= xb + 1e-12) segs.push(p); });
+  segs.sort((a, b) => a[0] - b[0]);
+  const line = segs.length >= 2 ? `<line x1="${X(segs[0][0])}" y1="${Y(segs[0][1])}" x2="${X(segs[segs.length - 1][0])}" y2="${Y(segs[segs.length - 1][1])}" stroke="#004352" stroke-width="0.6"/>` : '';
+  // tačke sa intervalima greške
+  const pts = g.pts.map(p => {
+    const cx = X(p.x), cy = Y(p.y), col = p.out ? '#BA1A1A' : '#0B1C30';
+    const dy = p.ey / S.Y.unit * 10, dx = p.ex / S.X.unit * 10;
+    let s = '';
+    if (dy > 0.3) s += `<line x1="${cx}" y1="${cy - dy}" x2="${cx}" y2="${cy + dy}" stroke="${col}" stroke-width="0.3"/><line x1="${cx - 1.2}" y1="${cy - dy}" x2="${cx + 1.2}" y2="${cy - dy}" stroke="${col}" stroke-width="0.3"/><line x1="${cx - 1.2}" y1="${cy + dy}" x2="${cx + 1.2}" y2="${cy + dy}" stroke="${col}" stroke-width="0.3"/>`;
+    if (dx > 0.3) s += `<line x1="${cx - dx}" y1="${cy}" x2="${cx + dx}" y2="${cy}" stroke="${col}" stroke-width="0.3"/><line x1="${cx - dx}" y1="${cy - 1.2}" x2="${cx - dx}" y2="${cy + 1.2}" stroke="${col}" stroke-width="0.3"/><line x1="${cx + dx}" y1="${cy - 1.2}" x2="${cx + dx}" y2="${cy + 1.2}" stroke="${col}" stroke-width="0.3"/>`;
+    s += p.out ? `<circle cx="${cx}" cy="${cy}" r="1.25" fill="#FFDAD5" stroke="#BA1A1A" stroke-width="0.5"><title>Red ${p.i + 1}: van prave</title></circle>`
+      : `<circle cx="${cx}" cy="${cy}" r="1.1" fill="#fff" stroke="#004352" stroke-width="0.5"><title>Red ${p.i + 1}</title></circle>`;
+    return s;
+  }).join('');
+  // A i B sa projekcijama
+  const dX = decFor(g.paper.X.unit / 10), dY = decFor(g.paper.Y.unit / 10);
+  const ab = ['A', 'B'].map(n => {
+    const P = g[n]; const cx = X(P.x), cy = Y(P.y);
+    const tx = fmtNum(P.x, dX), ty = fmtNum(P.y, dY);
+    const lblRight = n === 'A';
+    const handle = kind === 'screen' ? `<circle class="handle" data-h="${n}" cx="${cx}" cy="${cy}" r="3.2" fill="transparent"/>` : '';
+    return `<g>
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${axX}" stroke="#855300" stroke-width="0.35" stroke-dasharray="1.6 1.2"/>
+      <line x1="${axY}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#855300" stroke-width="0.35" stroke-dasharray="1.6 1.2"/>
+      <rect x="${cx - tx.length * fs * 0.32 - 0.8}" y="${axX - fs - 1.6}" width="${tx.length * fs * 0.64 + 1.6}" height="${fs + 1}" fill="#fff" opacity=".92"/>
+      <text x="${cx}" y="${axX - 1.5}" font-size="${fs * 0.9}" font-weight="700" text-anchor="middle" fill="#855300" font-family="Source Code Pro, monospace">${tx}</text>
+      <rect x="${axY + 0.8}" y="${cy - fs - 0.6}" width="${ty.length * fs * 0.62 + 1.6}" height="${fs + 1}" fill="#fff" opacity=".92"/>
+      <text x="${axY + 1.6}" y="${cy - 1}" font-size="${fs * 0.9}" font-weight="700" fill="#855300" font-family="Source Code Pro, monospace">${ty}</text>
+      <path d="M${cx} ${cy - 2} l2 2 -2 2 -2 -2z" fill="#855300" stroke="#fff" stroke-width="0.45"/>
+      <text x="${lblRight ? cx + 2.8 : cx - 2.8}" y="${lblRight ? cy + 5 : cy - 3}" text-anchor="${lblRight ? 'start' : 'end'}" font-size="${fs + 0.2}" font-weight="700" fill="#855300" font-family="PT Sans, sans-serif">${n}(${tx}; ${ty})</text>
+      ${handle}</g>`;
+  }).join('');
+  const w = kind === 'paper' ? `width="${VW}mm" height="${VH}mm"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}" ${w} data-kind="${kind}" role="img" aria-label="Milimetarski grafik ${esc(yL)}(${esc(xL)}) sa intervalima greške i tačkama A i B">
+    <rect x="0" y="0" width="${VW}" height="${VH}" fill="#fff"/>
+    <g>${grid}</g><rect x="${Lm}" y="${Tm}" width="${W}" height="${H}" fill="none" stroke="#70787C" stroke-width="0.3"/>
+    ${ticks}${axes}${line}<g>${pts}</g>${ab}</svg>`;
+}
+let drag = null;
+function bindGraph() {
+  const box = document.getElementById('graphbox'); if (!box) return;
+  const svg = box.querySelector('svg'); if (!svg) return;
+  svg.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-h]'); if (!h) return;
+    e.preventDefault();
+    const g = C.graph;
+    drag = {h: h.dataset.h, snap: snapshot(), A: {...g.A}, B: {...g.B}};
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const S = C.graph.screen, Lm = 17, Tm = 6, H = S.Y.cm * 10, W = S.X.cm * 10;
+    const mx = Math.max(Lm, Math.min(Lm + W, p.x)), my = Math.max(Tm, Math.min(Tm + H, p.y));
+    let x = S.X.start + (mx - Lm) / 10 * S.X.unit, y = S.Y.start + (Tm + H - my) / 10 * S.Y.unit;
+    const sx = C.graph.paper.X.unit / 10, sy = C.graph.paper.Y.unit / 10;
+    x = Math.round(x / sx) * sx; y = Math.round(y / sy) * sy;
+    const other = drag.h === 'A' ? drag.B : drag.A;
+    if (Math.abs(x - other.x) < sx / 2) return;
+    drag[drag.h] = {x, y};
+    cur.graph.manual = true; cur.graph.A = {...drag.A}; cur.graph.B = {...drag.B};
+    C = compute(cur);
+    svg.innerHTML = new DOMParser().parseFromString(graphSVG(C.graph, 'screen'), 'image/svg+xml').documentElement.innerHTML;
+  });
+  const end = () => {
+    if (!drag) return;
+    const s = drag.snap; drag = null;
+    if (s !== snapshot()) { pushHistory(s); touch(); }
+    render();
+  };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+}
+function saveGraphImage() {
+  const svg = document.querySelector('#graphbox svg'); if (!svg) return;
+  const xml = new XMLSerializer().serializeToString(svg);
+  const vb = svg.viewBox.baseVal, scale = 8;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = vb.width * scale; c.height = vb.height * scale;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => downloadBlob(b, fileBase() + '-grafik.png'));
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+
+// ---------- Rezultat ----------
+function viewResult() {
+  const R = cur.result, res = C.result, lm = labelMap(cur);
+  const rt = rating(res.rel);
+  const calcCols = cur.columns;
+  const modeBtns = [['mean', 'Srednja vrednost'], ['slope', 'Grafik (nagib)'], ['rows', 'Svaki red']].map(([k, l]) => `<button role="tab" aria-selected="${R.mode === k}" class="${R.mode === k ? 'on' : ''}" data-act="rmode" data-v="${k}">${l}</button>`).join('');
+  let config = '';
+  if (R.mode === 'slope') {
+    const g = C.graph;
+    config = `<div class="grid3">
+        <div><label class="lab" for="rs-sym">Veličina</label><input class="field mono" id="rs-sym" data-k="rs-sym" data-f="result.slopeSym" value="${esc(R.slopeSym)}"></div>
+        <div style="grid-column:span 2"><label class="lab" for="rs-f">Formula iz nagiba k (i odsečka b)</label><input class="field mono" id="rs-f" data-k="rs-f" data-f="result.slopeFormula" value="${esc(R.slopeFormula)}" spellcheck="false"></div>
+      </div>
+      <div class="grid3"><div><label class="lab" for="rs-u">Jedinica</label><input class="field" id="rs-u" data-k="rs-u" data-f="result.slopeUnit" value="${esc(R.slopeUnit)}"></div>
+      <div style="grid-column:span 2" class="b-sm muted">${g.ok ? `Nagib sa grafika ${esc(lm[cur.graph.y])}(${esc(lm[cur.graph.x])}): <span class="m-sm">k = ${fmtSig(g.k, 4)} ± ${fmtSig(g.dk, 2)}</span>. Konstante: ${cur.constants.map(k => esc(prettySym(k.sym))).join(', ') || 'nema'}.` : 'Nema dovoljno tačaka za grafik.'}</div></div>`;
+  } else {
+    config = `<div class="grid2">
+      <div><label class="lab" for="r-col">Kolona rezultata</label><select class="field" id="r-col" data-k="r-col" data-act-change="rcol">${calcCols.map(c => `<option value="${esc(c.sym)}" ${c.sym === res.sym ? 'selected' : ''}>${esc(colLabel(c))}${c.unit ? ' (' + esc(c.unit) + ')' : ''}</option>`).join('')}</select></div>
+      ${R.mode === 'mean' ? `<div><label class="lab" for="r-m">Greška srednje vrednosti</label><select class="field" id="r-m" data-k="r-m" data-act-change="rmethod">
+        <option value="max" ${R.meanMethod === 'max' ? 'selected' : ''}>Veća od: odstupanje / srednja greška</option>
+        <option value="maxdev" ${R.meanMethod === 'maxdev' ? 'selected' : ''}>Najveće odstupanje od srednje vrednosti</option>
+        <option value="meanerr" ${R.meanMethod === 'meanerr' ? 'selected' : ''}>Srednja greška pojedinačnih merenja</option></select></div>` : '<div class="b-sm muted" style="align-self:end">Rezultat svakog uključenog reda posebno.</div>'}
+    </div>`;
+  }
+  let main;
+  if (res.empty) main = `<div class="alert warn" style="border-radius:4px"><p class="b-sm" style="margin:0">${esc(res.empty)}</p></div>`;
+  else if (R.mode === 'rows') {
+    main = `<div class="note stack g4">${res.items.map(o => `<div class="kv"><span class="l-sm muted">Red ${o.i + 1}</span><span class="m-md">${esc(res.label)} = ${o.r.e > 0 && !o.r.n ? '(' + o.r.text + ')' : o.r.text} ${esc(res.unit)} <span class="muted m-sm">δ = ${fmtPct(o.r.e / Math.abs(o.r.v))}</span></span></div>`).join('')}</div>`;
+  } else {
+    main = `<div class="note stack g4" style="padding:12px">
+      <div class="bigres">${esc(resultText(cur, res))}</div>
+      <div class="b-sm muted">Relativna greška: δ${esc(res.label || prettySym(res.sym))} = ${fmtPct(res.rel)} · ${R.mode === 'slope' ? 'iz nagiba prave kroz A i B' : {max: 'veća od najvećeg odstupanja i srednje greške', maxdev: 'najveće odstupanje od srednje vrednosti', meanerr: 'srednja greška merenja'}[R.meanMethod]}</div></div>`;
+  }
+  const known = res.known ? `<span class="l-sm ${res.known.agree ? 'c-success' : 'c-error'}">· ${res.known.agree ? 'Slaže se u granicama greške' : `Ne slaže se (odstupanje ${fmtSig(res.known.dev, 2)} = ${fmtNum(res.known.k, 1)}·Δ)`}</span>` : '';
+  return `<main class="page"><div class="split">
+    <section class="stack divy" style="grid-column:span 5;background:var(--lowest);border-right:1px solid var(--outline-variant)">
+      <div class="pad stack g12">
+        <div class="row between g8" style="align-items:baseline"><h2 class="h-md">Konačan rezultat</h2><span class="l-sm ${rt.cls}">${isFinite(res.rel) ? rt.label + ' · δ = ' + fmtPct(res.rel) : ''}</span></div>
+        <div role="tablist" aria-label="Izvor rezultata" class="seg" style="grid-template-columns:repeat(3,1fr)">${modeBtns}</div>
+        ${config}
+        ${main}
+        <div class="stack g4" style="padding-top:4px">
+          <label class="lab" for="known">Poređenje sa poznatom (tabličnom) vrednošću:</label>
+          <div class="row g8"><input class="field mono" style="width:130px" id="known" data-k="known" data-f="result.known" value="${esc(R.known)}" placeholder="npr. 589,3"><span class="b-sm muted">${esc(res.unit || '')}</span>${known}</div>
+        </div>
+      </div>
+      ${budgetPanel(res, lm)}
+      <div class="pad row g8"><button class="btn pri lg" data-act="tab" data-tab="pdf">${ic('pdf', 's16')} Dalje: PDF izveštaj</button></div>
+    </section>
+    <section class="pad stack g16" style="grid-column:span 7;background:var(--low)">
+      <div><h2 class="h-md">Postupak računa</h2><p class="b-sm muted" style="margin:0">Formule i račun sa uvrštenim brojevima — isto ide u PDF.</p></div>
+      ${calcStepsHTML('screen')}
+    </section>
+  </div></main>`;
+}
+function budgetPanel(res, lm) {
+  if (!res.parts || !res.parts.length) return '';
+  const tot = res.parts.reduce((s, p) => s + p.term, 0); if (!(tot > 0)) return '';
+  const colors = ['#004352', '#855300', '#0F5C6E', '#5C3305', '#70787C', '#904D00'];
+  const sorted = [...res.parts].sort((a, b) => b.term - a.term);
+  const nm = v => v === 'k' ? 'nagib k' : v === 'b' ? 'odsečak b' : (lm[v] || prettySym(v));
+  const top = sorted[0];
+  return `<div class="pad stack g8">
+    <div class="row between"><h3 class="t-md">Doprinosi grešci</h3><span class="b-sm muted">${res.mode === 'slope' ? '' : 'prvi uključen red'}</span></div>
+    <div class="budget">${sorted.map((p, i) => `<span style="width:${p.term / tot * 100}%;background:${colors[i % colors.length]}" title="${esc(nm(p.v))}"></span>`).join('')}</div>
+    <div class="row wrapx b-sm" style="gap:4px 16px">${sorted.map((p, i) => `<span><span class="sw" style="background:${colors[i % colors.length]};border:0"></span>Δ${esc(nm(p.v))} — <b>${fmtNum(p.term / tot * 100, 0)}%</b></span>`).join('')}</div>
+    <p class="b-sm muted" style="margin:0">Najveći uzrok greške je <b>Δ${esc(nm(top.v))}</b>. ${top.v === 'k' ? 'Udalji tačke A i B na grafiku ili proširi opseg merenja.' : 'Preciznije merenje te veličine najviše smanjuje grešku.'}</p>
+  </div>`;
+}
+// Koraci računa (ekran i PDF)
+function calcStepsHTML(kind) {
+  const lm = labelMap(cur), res = C.result, two = cur.twoDigits;
+  const out = [];
+  const firstRow = C.rows.findIndex(r => r.inc && cur.columns.some(c => c.type === 'calc' && r.cells[c.sym] && r.cells[c.sym].v != null));
+  for (const c of cur.columns.filter(c => c.type === 'calc')) {
+    const A = getAst(c.formula || ''); if (A.err || C.colErr[c.sym]) continue;
+    const L = colLabel(c), u = c.unit ? ' ' + c.unit : '';
+    const cell = firstRow >= 0 ? C.rows[firstRow].cells[c.sym] : null;
+    let lines = [`${L} = ${prettyAst(A.ast, lm)}`];
+    if (cell && cell.v != null) {
+      const subst = {}; for (const v of varsOf(A.ast)) subst[v] = fmtSig(cell.vals[v], 5);
+      const r = roundPM(cell.v, cell.e, two);
+      lines.push(`${L}${SUB_ROW(firstRow)} = ${prettyAst(A.ast, lm, subst)} = ${fmtSig(cell.v, 5)}${u}`);
+      const ef = errorFormulaText(A.ast, c.sym, lm, C);
+      if (cell.e > 0) {
+        lines.push(ef);
+        const m = monomial(A.ast);
+        const parts = cell.parts.filter(p => p.term > 0);
+        if (m && parts.every(p => m.p[p.v])) {
+          const terms = parts.map(p => { const pw = Math.abs(m.p[p.v]); return (pw === 1 ? '' : fmtSig(pw, 3) + '·') + `${fmtSig(p.dx, 3)}/${fmtSig(Math.abs(cell.vals[p.v]), 5)}`; });
+          const rels = parts.map(p => fmtSig(Math.abs(m.p[p.v]) * p.dx / Math.abs(cell.vals[p.v]), 2));
+          lines.push(`Δ${L}${SUB_ROW(firstRow)} = (${terms.join(' + ')}) · ${fmtSig(Math.abs(cell.v), 5)} = (${rels.join(' + ')}) · ${fmtSig(Math.abs(cell.v), 5)} = ${fmtSig(cell.e, 4)}${u}`);
+        } else {
+          lines.push(`Δ${L}${SUB_ROW(firstRow)} = ${parts.map(p => fmtSig(p.term, 3)).join(' + ')} = ${fmtSig(cell.e, 4)}${u}`);
+        }
+        lines.push(`${L}${SUB_ROW(firstRow)} = (${r.text})${u}`);
+      }
+    }
+    out.push({cap: `Kolona ${L}${firstRow >= 0 ? ` (primer za red ${firstRow + 1})` : ''}`, lines});
+  }
+  if (!res.empty && res.r && res.r.ok) {
+    const L = res.label || prettySym(res.sym), u = res.unit ? ' ' + res.unit : '';
+    if (res.mode === 'mean' && res.items) {
+      const vs = res.items.map(o => fmtSig(o.v, 5));
+      const lines = [`⟨${L}⟩ = (${vs.join(' + ')}) / ${res.n} = ${fmtSig(res.mean, 5)}${u}`];
+      lines.push(`Najveće odstupanje: |${L}ᵢ − ⟨${L}⟩|max = ${fmtSig(res.maxdev, 3)}${u};  srednja greška: ⟨Δ${L}ᵢ⟩ = ${fmtSig(res.meanerr, 3)}${u}`);
+      lines.push(`Δ${L} = ${fmtSig(res.e, 3)}${u} → ${L} = ${resultText(cur, res, false)},  δ${L} = ${fmtPct(res.rel)}`);
+      out.push({cap: `Srednja vrednost (${res.n} ${res.n === 1 ? 'merenje' : 'merenja'})`, lines});
+    } else if (res.mode === 'slope') {
+      const g = C.graph, dX = decFor(g.paper.X.unit / 10), dY = decFor(g.paper.Y.unit / 10);
+      const lines = [`A(${fmtNum(g.A.x, dX)}; ${fmtNum(g.A.y, dY)}),  B(${fmtNum(g.B.x, dX)}; ${fmtNum(g.B.y, dY)})`,
+        `k = (y_B − y_A)/(x_B − x_A) = (${fmtNum(g.B.y, dY)} − ${fmtNum(g.A.y, dY)}) / (${fmtNum(g.B.x, dX)} − ${fmtNum(g.A.x, dX)}) = ${fmtSig(g.k, 4)}`.replace(/_B/g, 'ʙ').replace(/_A/g, 'ᴀ'),
+        `Δk = (${fmtSig(g.dY, 2)}/${fmtSig(Math.abs(g.B.y - g.A.y), 3)} + ${fmtSig(g.dX, 2)}/${fmtSig(Math.abs(g.B.x - g.A.x), 3)}) · ${fmtSig(Math.abs(g.k), 4)} = ${fmtSig(g.dk, 3)}`];
+      if (res.ast && !(res.ast.t === 'var' && res.ast.n === 'k')) {
+        const subst = {}; for (const v of varsOf(res.ast)) subst[v] = fmtSig(res.vals[v], 5);
+        lines.push(`${L} = ${prettyAst(res.ast, lm)} = ${prettyAst(res.ast, lm, subst)} = ${fmtSig(res.v, 5)}${u}`);
+        lines.push(errorFormulaText(res.ast, res.sym, {...lm, k: 'k', b: 'b'}, {...C, ce: {...C.ce, k: g.dk, b: g.db}}, L) + ` = ${fmtSig(res.e, 3)}${u}`);
+      }
+      lines.push(`${L} = ${resultText(cur, res, false)},  δ${L} = ${fmtPct(res.rel)}`);
+      out.push({cap: 'Račun iz nagiba grafika', lines});
+    }
+  }
+  if (!out.length) return kind === 'screen' ? '<div class="empty">Nema izračunatih kolona.</div>' : '';
+  if (kind === 'screen') return out.map(b => `<div class="panel" style="padding:12px 16px;border-radius:4px"><div class="l-sm muted" style="margin-bottom:6px">${esc(b.cap)}</div><div class="calcbox">${b.lines.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>`).join('');
+  return `<div class="dcalc">${out.map(b => `<div class="cap">${esc(b.cap)}</div>${b.lines.map(l => `<div>${esc(l)}</div>`).join('')}`).join('')}</div>`;
+}
+const SUB_ROW = i => String(i + 1).split('').map(c => SUB[c]).join('');
+
+// ---------- PDF ----------
+const PDF_PARTS = [['header', 'Zaglavlje sa imenom na ćirilici'], ['task', 'Zadatak, pribor i teorija'], ['table', 'Tabela merenja'], ['calc', 'Formule i račun sa uvrštenim brojevima'], ['graph', 'Grafik preko cele strane (milimetarski)'], ['result', 'Konačan rezultat'], ['conclusion', 'Zaključak (prazne linije za rukopis)']];
+function viewPdf() {
+  const res = C.result, rt = rating(res.rel);
+  return `<main class="page"><div class="split">
+    <section class="stack divy" style="grid-column:span 4;background:var(--lowest);border-right:1px solid var(--outline-variant)">
+      <div class="pad stack g8">
+        <div class="row between g8" style="align-items:baseline"><h2 class="h-md">Konačan rezultat</h2><span class="l-sm ${rt.cls}">${isFinite(res.rel) ? rt.label + ' · ' + fmtPct(res.rel) : ''}</span></div>
+        <div class="note"><div class="m-md c-primary" style="font-weight:700">${esc(res.empty ? '—' : res.mode === 'rows' ? 'Rezultat po redovima' : resultText(cur, res))}</div>
+        ${res.known ? `<div class="b-sm ${res.known.agree ? 'c-success' : 'c-error'}" style="font-weight:700">${res.known.agree ? 'Slaže se' : 'Ne slaže se'} sa poznatom vrednošću ${fmtRaw(res.known.v)} ${esc(res.unit || '')}</div>` : ''}</div>
+        <button class="link" data-act="tab" data-tab="rezultat">Promeni izvor rezultata →</button>
+      </div>
+      <div class="pad stack g12">
+        <div><h2 class="h-md">Delovi za PDF (A4)</h2><p class="b-sm muted" style="margin:0">Zaglavlje sa imenom je na ćirilici, a tabela, formule i oznake na latinici.</p></div>
+        <div class="stack g8">${PDF_PARTS.map(([k, l], i) => `<label class="check"><input type="checkbox" data-act-change="pdfpart" data-part="${k}" ${cur.pdf[k] ? 'checked' : ''}><span class="b-md">${i + 1}. ${l}${k === 'header' ? ` (${esc(cyrName(cur) || '—')})` : ''}</span></label>`).join('')}</div>
+        <div style="padding-top:8px" class="stack g8">
+          <button class="btn pri lg" data-act="print" style="width:100%">${ic('pdf')} Preuzmi PDF (A4)</button>
+          <p class="b-sm muted" style="margin:0">Otvara se prozor za štampu: kao odredište izaberi <b>„Sačuvaj kao PDF“</b> (Save as PDF), veličina papira A4, margine podrazumevane.</p>
+        </div>
+      </div>
+    </section>
+    <section class="desk" style="grid-column:span 8" id="desk">
+      <div class="row between" style="width:100%"><span class="l-sm muted">Pregled A4 dokumenta (${pageCount()} ${pageCount() === 1 ? 'strana' : 'strane'})</span>
+        <div class="row g4">${pageCount() > 1 ? `<button class="btn" data-act="scrollpage" data-p="1">Strana 1</button><button class="btn" data-act="scrollpage" data-p="2">Strana 2 (Grafik)</button>` : ''}</div></div>
+      <div class="sheetwrap" id="preview">${docHTML(true)}</div>
+    </section>
+  </div></main>`;
+}
+const pageCount = () => 1 + (cur.pdf.graph && C.graph.ok ? 1 : 0);
+function docHTML(preview) {
+  const ex = cur, res = C.result, lm = labelMap(ex), P = ex.pdf;
+  const sep = ex.errDisplay === 'separate';
+  const parts = [];
+  let sec = 0;
+  if (P.header) parts.push(`<header class="dhead">
+      <div><div style="color:#40484B;font-size:11.5px">Лабораторијска вежба из физике</div><h3>${esc(lat2cyr(ex.title))}</h3></div>
+      <div style="text-align:right;font-size:12px;white-space:nowrap"><div style="font-weight:700;font-size:13px">${esc(cyrName(ex))}</div><div>${ex.group ? 'Група: ' + esc(ex.group) + ' · ' : ''}Датум: ${fmtDate(ex.date)}</div></div></header>`);
+  if (P.task && (ex.task || ex.equipment || ex.theory || ex.constants.length)) parts.push(`<div class="dsec"><h4>${++sec}. Zadatak, pribor i teorija</h4>
+      ${ex.task ? `<p style="margin:0 0 4px"><b>Zadatak:</b> ${esc(ex.task)}</p>` : ''}
+      ${ex.equipment ? `<p style="margin:0 0 4px"><b>Pribor:</b> ${esc(ex.equipment)}</p>` : ''}
+      ${ex.theory ? `<p style="margin:0 0 4px">${esc(ex.theory)}</p>` : ''}
+      ${ex.constants.length ? `<p style="margin:0"><b>Konstante:</b> <span style="font-family:var(--f-mono);font-size:11.5px">${ex.constants.map(k => `${esc(prettySym(k.sym))} = ${k.err ? '(' + fmtPair(k.val, k.err) + ')' : fmtRaw(k.val)}${k.unit ? ' ' + esc(k.unit) : ''}`).join(';  ')}</span></p>` : ''}</div>`);
+  if (P.table) {
+    const cols = ex.columns;
+    const th = cols.map(c => {
+      const u = c.unit ? ` (${esc(c.unit)})` : '', L = esc(colLabel(c));
+      const hasE = c.type === 'calc' || c.err > 0 || ex.rows.some(r => r.v[c.sym] && r.v[c.sym].e > 0);
+      return sep && hasE ? `<th>${L}${u}</th><th>Δ${L}${u}</th>` : `<th>${L}${hasE ? ' ± Δ' + L : ''}${u}</th>`;
+    }).join('');
+    const tr = C.rows.map((r, i) => !r.inc ? '' : `<tr><td>${i + 1}</td>${cols.map(c => {
+      const cc = r.cells[c.sym] || {};
+      const hasE = c.type === 'calc' || c.err > 0 || ex.rows.some(rr => rr.v[c.sym] && rr.v[c.sym].e > 0);
+      let v = '—', e = '';
+      if (cc.err) v = '!';
+      else if (cc.v != null) {
+        if (c.type === 'calc') { const rr = roundPM(cc.v, cc.e, ex.twoDigits); v = rr.n ? rr.text : rr.txtV; e = rr.n ? '' : rr.txtE; if (rr.n) return sep && hasE ? `<td colspan="2">${rr.text}</td>` : `<td>${rr.text}</td>`; }
+        else { const pp = fmtPair(cc.v, cc.e).split(' ± '); v = pp[0]; e = pp[1] || ''; }
+      }
+      return sep && hasE ? `<td>${v}</td><td>${e}</td>` : `<td>${v}${e && hasE ? ' ± ' + e : ''}</td>`;
+    }).join('')}</tr>`).join('');
+    const off = C.rows.filter(r => !r.inc).length;
+    parts.push(`<div class="dsec"><h4>${++sec}. Tabela merenja</h4><table class="dt"><thead><tr><th>#</th>${th}</tr></thead><tbody>${tr}</tbody></table>
+      ${off ? `<div style="font-size:11px;color:#40484B;margin-top:3px">Izostavljeno ${off} ${off === 1 ? 'merenje' : 'merenja'} (grube greške).</div>` : ''}</div>`);
+  }
+  if (P.calc) { const h = calcStepsHTML('doc'); if (h) parts.push(`<div class="dsec"><h4>${++sec}. Formule i račun</h4>${h}</div>`); }
+  if (P.result && !res.empty) {
+    const known = res.known ? `<div style="font-weight:700;color:${res.known.agree ? '#006D30' : '#BA1A1A'};font-size:12px;text-align:right">${res.known.agree ? 'Slaže se sa' : 'Odstupa od'} ${esc(lm[res.sym] || prettySym(res.sym))}₀ = ${fmtRaw(res.known.v)} ${esc(res.unit || '')}</div>` : '';
+    const body = res.mode === 'rows' ? res.items.map(o => `<div>red ${o.i + 1}: ${esc(res.label)} = ${o.r.e > 0 && !o.r.n ? '(' + o.r.text + ')' : o.r.text} ${esc(res.unit)}</div>`).join('')
+      : `${esc(resultText(ex, res))}, δ${esc(res.label || prettySym(res.sym))} = ${fmtPct(res.rel)}`;
+    parts.push(`<div class="dsec"><h4>${++sec}. Konačan rezultat</h4><div class="dres"><div><div style="font:700 15px/1.4 var(--f-mono)">${body}</div></div>${known}</div></div>`);
+  }
+  if (P.conclusion) parts.push(`<div class="dsec"><h4>${++sec}. Zaključak</h4>${ex.conclusion ? `<div class="hand">${esc(ex.conclusion)}</div>` : ''}<div class="lines">${'<div></div>'.repeat(ex.conclusion ? 2 : 5)}</div></div>`);
+  let page2 = '';
+  if (P.graph && C.graph.ok) {
+    const g = C.graph, xL = lm[ex.graph.x], yL = lm[ex.graph.y], xu = unitOf(ex, ex.graph.x), yu = unitOf(ex, ex.graph.y);
+    const dX = decFor(g.paper.X.unit / 10), dY = decFor(g.paper.Y.unit / 10);
+    page2 = `<div class="a4 doc" data-page="2">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #BFC8CC;padding-bottom:6px;margin-bottom:8px">
+        <h4 style="margin:0">Grafik: zavisnost ${esc(yL)} od ${esc(xL)}</h4><span style="font-size:11px;color:#40484B">${P.header ? esc(cyrName(ex)) + ' · ' : ''}${esc(ex.title)}</span></div>
+      <div style="display:flex;justify-content:center">${graphSVG(g, 'paper')}</div>
+      <div class="dcalc" style="margin-top:8px">
+        <div>Razmera: x: 1 cm = ${fmtSig(g.paper.X.unit, 3)}${xu ? ' ' + esc(xu) : ''};  y: 1 cm = ${fmtSig(g.paper.Y.unit, 3)} ${esc(yu)}</div>
+        <div>A(${fmtNum(g.A.x, dX)}; ${fmtNum(g.A.y, dY)}),  B(${fmtNum(g.B.x, dX)}; ${fmtNum(g.B.y, dY)})  →  k = ${(() => { const r = roundPM(g.k, g.dk, ex.twoDigits); return (r.e > 0 ? '(' + r.text + ')' : r.text) + ' ' + esc(slopeUnit(yu, xu)); })()}</div>
+      </div></div>`;
+  }
+  return `${preview ? '<span class="pagelabel" data-pl="1">Strana 1</span>' : ''}<div class="a4 doc" data-page="1">${parts.join('') || '<p style="color:#70787C">Izaberi bar jedan deo izveštaja.</p>'}</div>
+    ${page2 ? (preview ? '<span class="pagelabel" data-pl="2" style="margin-top:12px">Strana 2</span>' : '') + page2 : ''}`;
+}
+function fitPreview() {
+  const pv = document.getElementById('preview'); if (!pv) return;
+  const avail = pv.clientWidth;
+  const z = Math.min(1, (avail - 4) / 796);
+  pv.querySelectorAll('.a4').forEach(a => a.style.zoom = z);
+}
+function printPdf() {
+  const root = document.getElementById('print-root');
+  root.innerHTML = docHTML(false);
+  const old = document.title;
+  document.title = fileBase();
+  setTimeout(() => { window.print(); document.title = old; }, 50);
+}
+
+// ---------- Fajlovi ----------
+function fileBase() { return (cur ? cur.title : 'fizikalab').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj').replace(/Đ/g, 'Dj').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'vezba'; }
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function saveFile() { downloadBlob(new Blob([JSON.stringify({app: 'FizikaLab', version: 1, exercise: cur}, null, 2)], {type: 'application/json'}), fileBase() + '.fizlab.json'); toast('Vežba je sačuvana kao fajl.'); }
+function openFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = JSON.parse(rd.result);
+      const list = data.exercise ? [data.exercise] : Array.isArray(data.exercises) ? data.exercises : data.columns ? [data] : [];
+      if (!list.length) throw 0;
+      for (const ex of list) { migrate(ex); if (store.exercises.some(e => e.id === ex.id)) ex.id = uid(); ex.updated = Date.now(); store.exercises.push(ex); }
+      saveStore(); toast(`Učitano: ${list.length === 1 ? list[0].title : list.length + ' vežbi'}`);
+      if (list.length === 1) openExercise(list[0].id); else render();
+    } catch { toast('Fajl nije prepoznat kao FizikaLab vežba.'); }
+  };
+  rd.readAsText(file);
+}
+
+// ---------- Dijalozi ----------
+function modal(title, bodyHTML, onOk, okLabel = 'Sačuvaj', extraBtn = '') {
+  const s = document.createElement('div'); s.className = 'scrim';
+  s.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h3 class="h-md">${esc(title)}</h3></header><form class="body">${bodyHTML}<button type="submit" hidden></button></form>
+    <footer>${extraBtn}<span class="grow"></span><button class="btn" data-m="cancel" type="button">Otkaži</button><button class="btn pri" data-m="ok" type="button">${esc(okLabel)}</button></footer></div>`;
+  document.body.appendChild(s);
+  const close = () => s.remove();
+  const ok = () => { const form = s.querySelector('form'); const vals = Object.fromEntries(new FormData(form).entries()); if (onOk(vals, s) !== false) close(); };
+  s.addEventListener('click', e => { if (e.target === s || e.target.dataset.m === 'cancel') close(); if (e.target.closest('[data-m="ok"]')) ok(); });
+  s.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ok(); });
+  s.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  const first = s.querySelector('input,textarea,select'); if (first) setTimeout(() => first.focus(), 30);
+  return s;
+}
+const validSym = s => /^[A-Za-z\u0370-\u03FF][A-Za-z0-9_\u0370-\u03FF]*$/.test(s) && !FNS.includes(s) && s !== 'pi' && s !== 'e';
+function symTaken(s, except) { return (cur.columns.some(c => c.sym === s && c !== except) || cur.constants.some(k => k.sym === s && k !== except) || ['k', 'b'].includes(s) && cur.result.mode === 'slope'); }
+function constDialog(i) {
+  const k = i != null ? cur.constants[i] : {sym: '', val: null, err: 0, unit: ''};
+  modal(i != null ? 'Izmeni konstantu' : 'Nova konstanta', `
+    <div class="grid2"><div><label class="lab">Simbol</label><input class="field mono" name="sym" value="${esc(k.sym)}" placeholder="npr. d ili lambda_0"></div>
+    <div><label class="lab">Jedinica</label><input class="field" name="unit" value="${esc(k.unit)}" placeholder="npr. mm"></div></div>
+    <div class="grid2"><div><label class="lab">Vrednost</label><input class="field mono" name="val" value="${esc(fmtRaw(k.val))}" placeholder="0,0100"></div>
+    <div><label class="lab">Greška (Δ)</label><input class="field mono" name="err" value="${esc(fmtRaw(k.err) || '0')}"></div></div>
+    <p class="b-sm muted" style="margin:0">Grčka slova se pišu imenom: lambda → λ, theta → θ, alpha → α. Indeks: d_0 → d₀.</p>`,
+  v => {
+    const sym = v.sym.trim(), val = parseNum(v.val), err = parseNum(v.err) || 0;
+    if (!validSym(sym)) { toast('Simbol mora početi slovom (bez razmaka).'); return false; }
+    if (symTaken(sym, i != null ? k : null)) { toast(`Simbol „${sym}“ je već zauzet.`); return false; }
+    if (val == null || Number.isNaN(val)) { toast('Unesi ispravnu vrednost.'); return false; }
+    mutate(() => {
+      const nk = {sym, val, err: Math.abs(err), unit: v.unit.trim()};
+      if (i != null) { if (k.sym !== sym) renameSym(k.sym, sym); cur.constants[i] = nk; } else cur.constants.push(nk);
+    });
+  }, 'Sačuvaj', i != null ? `<button class="btn danger" type="button" data-m="delconst">${ic('del', 's16')} Obriši</button>` : '');
+  const s = document.querySelector('.scrim:last-of-type');
+  s.querySelector('[data-m="delconst"]')?.addEventListener('click', () => { mutate(() => cur.constants.splice(i, 1)); s.remove(); });
+}
+function colDialog(sym) {
+  const isNew = !sym; const c = isNew ? {sym: '', unit: '', type: 'input', err: 0, formula: '', label: ''} : cur.columns.find(c => c.sym === sym);
+  modal(isNew ? 'Nova kolona' : `Kolona ${colLabel(c)}`, `
+    <div><span class="lab">Tip kolone</span><div class="row g16">
+      <label class="check"><input type="radio" name="type" value="input" ${c.type === 'input' ? 'checked' : ''}><span class="b-md">Merenje (unos)</span></label>
+      <label class="check"><input type="radio" name="type" value="calc" ${c.type === 'calc' ? 'checked' : ''}><span class="b-md">Izračunato (formula)</span></label></div></div>
+    <div class="grid3"><div><label class="lab">Simbol</label><input class="field mono" name="sym" value="${esc(c.sym)}" placeholder="npr. T"></div>
+      <div><label class="lab">Jedinica</label><input class="field" name="unit" value="${esc(c.unit)}" placeholder="npr. s"></div>
+      <div><label class="lab">Oznaka (opciono)</label><input class="field" name="label" value="${esc(c.label || '')}" placeholder="npr. T²"></div></div>
+    <div class="grid2"><div><label class="lab">Formula (za izračunato)</label><input class="field mono" name="formula" value="${esc(c.formula || '')}" placeholder="npr. t/10"></div>
+      <div><label class="lab">Podrazumevana greška (za unos)</label><input class="field mono" name="err" value="${esc(fmtRaw(c.err) || '0')}"></div></div>
+    <p class="b-sm muted" style="margin:0">Formula može koristiti kolone levo od nje i konstante. Operacije: + − * / ^, funkcije sin, cos, tan, sqrt, ln, log, exp, abs, broj pi.</p>`,
+  v => {
+    const s = v.sym.trim();
+    if (!validSym(s)) { toast('Simbol mora početi slovom (bez razmaka).'); return false; }
+    if (symTaken(s, isNew ? null : c)) { toast(`Simbol „${s}“ je već zauzet.`); return false; }
+    mutate(() => {
+      const nc = {sym: s, unit: v.unit.trim(), type: v.type, label: v.label.trim() || undefined};
+      if (v.type === 'calc') nc.formula = v.formula.trim() || '0'; else nc.err = Math.abs(parseNum(v.err) || 0);
+      if (isNew) cur.columns.push(nc);
+      else { const i = cur.columns.indexOf(c); if (c.sym !== s) renameSym(c.sym, s); cur.columns[i] = nc; }
+      ui.selCol = s;
+    });
+  }, isNew ? 'Dodaj kolonu' : 'Sačuvaj', isNew ? '' : `<button class="btn danger" type="button" data-m="delcol">${ic('del', 's16')} Obriši kolonu</button>
+    <button class="btn icon" type="button" data-m="left" title="Pomeri levo">←</button><button class="btn icon" type="button" data-m="right" title="Pomeri desno">→</button>`);
+  if (!isNew) {
+    const s = document.querySelector('.scrim:last-of-type');
+    s.querySelector('[data-m="delcol"]').addEventListener('click', () => {
+      if (!confirm(`Obrisati kolonu ${colLabel(c)} sa svim vrednostima?`)) return;
+      mutate(() => { cur.columns = cur.columns.filter(x => x !== c); cur.rows.forEach(r => delete r.v[c.sym]); }); s.remove();
+    });
+    const move = d => { const i = cur.columns.indexOf(c), j = i + d; if (j < 0 || j >= cur.columns.length) return; mutate(() => { cur.columns.splice(i, 1); cur.columns.splice(j, 0, c); }); s.remove(); };
+    s.querySelector('[data-m="left"]').addEventListener('click', () => move(-1));
+    s.querySelector('[data-m="right"]').addEventListener('click', () => move(1));
+  }
+}
+function renameSym(a, b) {
+  const re = new RegExp(`(^|[^A-Za-z0-9_\\u0370-\\u03FF])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_\\u0370-\\u03FF])`, 'g');
+  cur.columns.forEach(c => { if (c.type === 'calc' && c.formula) c.formula = c.formula.replace(re, `$1${b}`); });
+  cur.result.slopeFormula = (cur.result.slopeFormula || '').replace(re, `$1${b}`);
+  cur.rows.forEach(r => { if (r.v[a]) { r.v[b] = r.v[a]; delete r.v[a]; } });
+  if (cur.result.col === a) cur.result.col = b;
+  if (cur.graph.x === a) cur.graph.x = b;
+  if (cur.graph.y === a) cur.graph.y = b;
+}
+function pasteDialog() {
+  const inputs = cur.columns.filter(c => c.type === 'input');
+  if (!inputs.length) { toast('Prvo dodaj bar jednu kolonu za unos.'); return; }
+  modal('Nalepi iz Excela', `
+    <p class="b-sm muted" style="margin:0">Kopiraj ćelije iz Excela/Google tabele i nalepi ih ovde. Kolone se popunjavaju redom: <b class="m-sm">${inputs.map(c => esc(colLabel(c))).join(', ')}</b>. Ćelija može biti „59“ ili „59 ± 1“.</p>
+    <textarea class="field mono" name="data" rows="8" placeholder="59\t1000\n118\t1000"></textarea>
+    <label class="check"><input type="checkbox" name="replace" value="1"><span class="b-md">Zameni postojeće redove</span></label>`,
+  v => {
+    const lines = v.data.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) { toast('Nema podataka.'); return false; }
+    const rows = lines.map(l => { const cells = l.includes('\t') ? l.split('\t') : l.split(/;|\s{2,}|\s(?=[-\d])/); const r = {inc: true, v: {}}; inputs.forEach((c, j) => { if (cells[j] != null) { const p = parsePM(cells[j]); r.v[c.sym] = p.bad != null ? {bad: p.bad} : {v: p.v, e: p.e}; } }); return r; });
+    mutate(() => { if (v.replace) cur.rows = rows; else { cur.rows = cur.rows.filter(r => Object.values(r.v).some(c => c && (c.v != null || c.bad != null))).concat(rows); } });
+    toast(`Dodato ${rows.length} ${rows.length === 1 ? 'red' : rows.length < 5 ? 'reda' : 'redova'}.`);
+  }, 'Nalepi');
+}
+
+// ---------- Događaji ----------
+function setPath(obj, path, val) { const ks = path.split('.'); let o = obj; while (ks.length > 1) o = o[ks.shift()]; o[ks[0]] = val; }
+function getPath(obj, path) { return path.split('.').reduce((o, k) => o && o[k], obj); }
+const app = document.getElementById('app');
+
+app.addEventListener('focusin', e => { if (cur && (e.target.matches('[data-f],[data-cell],[data-act-input],[data-act-change]'))) pendingSnap = snapshot(); });
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) { setPath(cur, t.dataset.f, t.value); touch(); if (['result.known', 'result.slopeFormula', 'result.slopeSym', 'result.slopeUnit'].includes(t.dataset.f)) render(); }
+  else if (t.dataset.actInput === 'formula') { const c = cur.columns.find(c => c.sym === ui.selCol); if (c) { c.formula = t.value; touch(); render(); } }
+});
+app.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.f) { if (pendingSnap && pendingSnap !== snapshot()) pushHistory(pendingSnap); pendingSnap = snapshot(); if (t.dataset.f === 'title' || t.dataset.f === 'student' || t.dataset.f === 'date' || t.dataset.f === 'group') setTimeout(render, 0); return; }
+  if (t.dataset.actInput === 'formula') { if (pendingSnap && pendingSnap !== snapshot()) pushHistory(pendingSnap); pendingSnap = snapshot(); return; }
+  if (t.dataset.cell != null) {
+    const ri = +t.dataset.cell, sym = t.dataset.sym, part = t.dataset.part;
+    pushHistory(pendingSnap || snapshot());
+    const row = cur.rows[ri]; const cell = row.v[sym] || (row.v[sym] = {v: null, e: null});
+    if (part === 'pm') {
+      const p = parsePM(t.value); const col = cur.columns.find(c => c.sym === sym);
+      if (p.bad != null) { row.v[sym] = {bad: p.bad}; }
+      else { if (p.e != null && col && Math.abs(p.e - (col.err || 0)) < 1e-15) p.e = null; row.v[sym] = p; }
+    } else if (part === 'v') { const v = parseNum(t.value); if (Number.isNaN(v)) row.v[sym] = {bad: t.value, e: cell.e}; else { cell.v = v; delete cell.bad; } }
+    else { const v = parseNum(t.value); cell.e = v == null || Number.isNaN(v) ? null : Math.abs(v); }
+    pendingSnap = null; touch(); setTimeout(render, 0); return;
+  }
+  const a = t.dataset.actChange; if (!a) return;
+  const snap = pendingSnap || snapshot(); pendingSnap = null;
+  const apply = fn => { pushHistory(snap); fn(); touch(); setTimeout(render, 0); };
+  switch (a) {
+    case 'inc': apply(() => cur.rows[+t.dataset.r].inc = t.checked); break;
+    case 'errdisp': apply(() => cur.errDisplay = t.value); break;
+    case 'twodig': apply(() => cur.twoDigits = t.value === '1'); break;
+    case 'colerr': apply(() => { const c = cur.columns.find(c => c.sym === ui.selCol); const v = parseNum(t.value); if (c && v != null && !Number.isNaN(v)) c.err = Math.abs(v); else toast('Neispravna greška.'); }); break;
+    case 'gx': apply(() => { cur.graph.x = t.value; cur.graph.manual = false; }); break;
+    case 'gy': apply(() => { cur.graph.y = t.value; cur.graph.manual = false; }); break;
+    case 'fromzero': apply(() => cur.graph.fromZero = t.checked); break;
+    case 'rcol': apply(() => cur.result.col = t.value); break;
+    case 'rmethod': apply(() => cur.result.meanMethod = t.value); break;
+    case 'pdfpart': apply(() => cur.pdf[t.dataset.part] = t.checked); break;
+  }
+});
+app.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.dataset.cell != null && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault();
+    const ri = +t.dataset.cell + (e.key === 'ArrowUp' ? -1 : 1);
+    const key = `c-${ri}-${t.dataset.sym}${t.dataset.part === 'e' ? '-e' : ''}`;
+    if (ri < 0) return;
+    if (ri >= cur.rows.length && e.key === 'Enter') { t.blur(); mutate(() => cur.rows.push({inc: true, v: {}}), false); render(); }
+    else t.dispatchEvent(new Event('change', {bubbles: true}));
+    setTimeout(() => { const el = app.querySelector(`[data-k="${CSS.escape(key)}"]`); if (el) { el.focus(); el.select(); } }, 10);
+  }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && cur && !document.querySelector('.scrim')) {
+    const t = e.target; if (t.matches && t.matches('input,textarea') && t.value !== undefined && pendingSnap && pendingSnap !== snapshot()) return; // nativni undo u polju
+    e.preventDefault(); undo();
+  }
+});
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  switch (a) {
+    case 'open': openExercise(b.dataset.id); break;
+    case 'new': { const ex = blankExercise(store.profile); store.exercises.push(ex); saveStore(); openExercise(ex.id, 'detalji'); break; }
+    case 'example': { const E = EXAMPLES.find(x => x.key === b.dataset.key); const ex = E.make(store.profile); ex.title += ' (kopija)'; ex.date = todayISO(); store.exercises.push(ex); saveStore(); openExercise(ex.id, 'detalji'); toast('Primer je kopiran — prilagodi ga svojim merenjima.'); break; }
+    case 'dup': { const src = store.exercises.find(x => x.id === b.dataset.id); const ex = clone(src); ex.id = uid(); ex.title += ' (kopija)'; ex.updated = Date.now(); store.exercises.push(ex); saveStore(); render(); toast('Vežba je kopirana.'); break; }
+    case 'rename': { const ex = store.exercises.find(x => x.id === b.dataset.id); modal('Preimenuj vežbu', `<div><label class="lab">Naziv</label><input class="field" name="t" value="${esc(ex.title)}"></div>`, v => { if (!v.t.trim()) return false; ex.title = v.t.trim(); ex.updated = Date.now(); saveStore(); render(); }); break; }
+    case 'delete': { const ex = store.exercises.find(x => x.id === b.dataset.id); modal('Obriši vežbu', `<p class="b-md" style="margin:0">Obrisati „<b>${esc(ex.title)}</b>“? Ovo se ne može opozvati. Ako želiš da je sačuvaš, prvo je otvori i izaberi „Sačuvaj kao fajl“.</p>`, () => { store.exercises = store.exercises.filter(x => x !== ex); saveStore(); render(); toast('Vežba je obrisana.'); }, 'Obriši'); break; }
+    case 'openfile': document.getElementById('file-in').click(); break;
+    case 'home': goHome(); break;
+    case 'tab': view = b.dataset.tab; render(); window.scrollTo(0, 0); break;
+    case 'undo': undo(); break;
+    case 'savefile': saveFile(); break;
+    case 'angle': mutate(() => cur.angleUnit = b.dataset.v); break;
+    case 'twodig': mutate(() => cur.twoDigits = b.dataset.v === '1'); break;
+    case 'selcol': ui.selCol = b.dataset.sym; render(); break;
+    case 'selcell': ui.selCell = {r: +b.dataset.r, sym: b.dataset.sym}; ui.selCol = b.dataset.sym; render(); break;
+    case 'addrow': mutate(() => cur.rows.push({inc: true, v: {}}), false); render(); setTimeout(() => { const c = cur.columns.find(c => c.type === 'input'); if (c) app.querySelector(`[data-k="${CSS.escape(`c-${cur.rows.length - 1}-${c.sym}`)}"]`)?.focus(); }, 10); break;
+    case 'delrow': mutate(() => { cur.rows.splice(+b.dataset.r, 1); ui.selCell = null; }); break;
+    case 'addcol': colDialog(null); break;
+    case 'colsettings': colDialog(ui.selCol); break;
+    case 'addconst': constDialog(null); break;
+    case 'editconst': constDialog(+b.dataset.i); break;
+    case 'paste': pasteDialog(); break;
+    case 'ins': {
+      const inp = document.getElementById('formula-input'); if (!inp) break;
+      const t = b.dataset.t, s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+      const before = inp.value.slice(0, s), after = inp.value.slice(en);
+      let ins = t; if (/^[A-Za-z]/.test(t) && !t.endsWith('(') && /[A-Za-z0-9_)]$/.test(before)) ins = '*' + t;
+      if (t.endsWith('(')) { const sel = inp.value.slice(s, en); ins = t + sel + ')'; }
+      const c = cur.columns.find(c => c.sym === ui.selCol);
+      pushHistory(); c.formula = before + ins + after; touch();
+      const pos = before.length + ins.length - (t.endsWith('(') && s === en ? 1 : 0);
+      render(); const el = document.getElementById('formula-input'); el.focus(); el.setSelectionRange(pos, pos); break;
+    }
+    case 'autoline': mutate(() => { cur.graph.manual = false; cur.graph.A = cur.graph.B = null; }); toast('Prava je postavljena metodom najmanjih kvadrata.'); break;
+    case 'saveimg': saveGraphImage(); break;
+    case 'useslope': mutate(() => { cur.result.mode = 'slope'; }); view = 'rezultat'; render(); break;
+    case 'rmode': mutate(() => cur.result.mode = b.dataset.v); break;
+    case 'print': printPdf(); break;
+    case 'scrollpage': document.querySelector(`[data-pl="${b.dataset.p}"]`)?.scrollIntoView({behavior: 'smooth', block: 'start'}); break;
+  }
+});
+document.getElementById('file-in').addEventListener('change', e => { const f = e.target.files[0]; if (f) openFile(f); e.target.value = ''; });
+window.addEventListener('resize', () => { if (view === 'pdf') fitPreview(); });
+window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); saveStore(); });
+// profil (ime/grupa) za nove vežbe
+app.addEventListener('focusout', e => { if (cur && (e.target.dataset.f === 'student' || e.target.dataset.f === 'group')) { store.profile = {name: cur.student, group: cur.group}; touch(); } });
+
+loadStore();
+render();
+</script>
+</body>
+</html>
